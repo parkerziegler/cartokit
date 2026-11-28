@@ -5,6 +5,7 @@ import {
   rhumbDistance
 } from '@turf/turf';
 import type { Geometry } from 'geojson';
+import type { LngLat } from 'maplibre-gl';
 
 import type { Direction, Transformation } from '#lib/types/transformation.ts';
 
@@ -80,6 +81,24 @@ function isOutward(
     case 'West':
       return targetLng <= originLng;
   }
+}
+
+/**
+ * Constrain a point to the axis of its {@link Direction}.
+ *
+ * @param direction The {@link Direction} of the control point.
+ * @param origin The [lng, lat] of the point before movement.
+ * @param target The moved position of the point.
+ * @returns The constrained [lng, lat].
+ */
+export function constrainToAxis(
+  direction: Direction,
+  [originLng, originLat]: [number, number],
+  { lng, lat }: LngLat
+): [number, number] {
+  return direction === 'East' || direction === 'West'
+    ? [lng, originLat]
+    : [originLng, lat];
 }
 
 /**
