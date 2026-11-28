@@ -41,8 +41,7 @@ const LAYER_DIFFS = [
   'layer-visibility',
   'layer-tooltip-visibility',
   'rename-layer',
-  'remove-layer',
-  'update-buffer-distance'
+  'remove-layer'
 ];
 
 // Diffs that apply to specific layer types.
@@ -62,7 +61,8 @@ const LAYER_TYPES_TO_DIFFS: Record<LayerType, string[]> = {
     'stroke-width',
     'stroke-opacity',
     'add-stroke',
-    'remove-stroke'
+    'remove-stroke',
+    'update-buffer-distance'
   ],
   Heatmap: [
     'heatmap-ramp',
@@ -105,7 +105,8 @@ const LAYER_TYPES_TO_DIFFS: Record<LayerType, string[]> = {
     'stroke-width',
     'stroke-opacity',
     'add-stroke',
-    'remove-stroke'
+    'remove-stroke',
+    'update-buffer-distance'
   ],
   'Proportional Symbol': [
     'fill-attribute',
@@ -186,9 +187,9 @@ ${Array.from(SF_GEOMETRY_TYPES_TO_TRANSFORMATIONS)
   )
   .join('\n')}
 
-The units for all transformations arguments are meters, so perform any
-conversions as needed (e.g., if a user asks for a 25km buffer, multiply 25 by
-1000 to get the distance arg).
+The units for a Buffer transformation's distance argument meters, so perform any
+conversions as needed to set the buffer distance correctly (e.g., if a user asks
+for a 25km buffer, multiply 25 by 1000 to get the distance arg).
 
 ## Conversation
 
@@ -199,8 +200,8 @@ user's prompt, followed by the JSON you returned for it. A diff marked
 The map request state reflects the map as it is now — after every earlier turn,
 and after any edits the user made directly through the interface. Use earlier
 turns to resolve references such as "that layer", "the same color",
-"do it again" or "undo that", never as a description of the current map. Where an
-earlier turn and the map request state disagree, the map request state is
+"do it again" or "undo that", never as a description of the current map. Where
+an earlier turn and the map request state disagree, the map request state is
 correct.
 
 ## Rules
@@ -216,8 +217,8 @@ correct.
   "Population Data"). Reference that same ID in any later diffs in the same
   response.
 - To set manual breakpoints, emit "fill-classification-method" with method
-  "Manual" and "fill-step-count" first, then one "fill-step-value" per breakpoint
-  in ascending step order, starting at step 0.
+  "Manual" and "fill-step-count" first, then one "fill-step-value" per
+  breakpoint in ascending step order, starting at step 0.
 - If you cannot determine what the user wants, emit a single "unknown" diff and
   nothing else, then use the summary to explain what was ambiguous.
 
@@ -232,11 +233,6 @@ diff, use the summary to explain why instead.
 /**
  * Convert the completed turns of the conversation into messages, replaying
  * each as the user's prompt followed by the JSON the model returned for it.
- *
- * These messages sit between the static system prompt and the request state,
- * rather than after them. Completed turns never change, so ordering them this
- * way keeps the cacheable prefix of the request growing with the conversation
- * instead of pinning it to the system prompt alone.
  *
  * @param history The completed turns of the conversation, oldest first.
  * @returns The messages to replay ahead of the current request state.
@@ -307,7 +303,7 @@ export const POST = (async ({ request }) => {
       z.infer<typeof DiffSchema>
     >({
       model,
-      reasoning_effort: 'low',
+      reasoning_effort: 'medium',
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
         ...buildHistoryMessages(history),
@@ -327,36 +323,30 @@ export const POST = (async ({ request }) => {
     });
 
     // Validate the response using information from the map request state.
-    const summary = requestState.layers.reduce<{
-      layerIds: string[];
-      attrsSchemas: Map<string, ReturnType<typeof makeAttrsSchema>>;
-      sourceLayerIdsSchema: Map<
-        string,
-        ReturnType<typeof makeSourceLayerIdsSchema>
-      >;
-    }>(
-      (acc, layer) => {
-        acc.layerIds.push(layer.id);
-        acc.attrsSchemas.set(layer.id, makeAttrsSchema(layer.attributes));
-        acc.sourceLayerIdsSchema.set(
-          layer.id,
-          makeSourceLayerIdsSchema(layer.sourceLayerIds)
-        );
+    const { availableLayerIds, attrsSchemas, sourceLayerIdsSchemas } =
+      requestState.layers.reduce<Omit<ValidationContext, 'LayerIdSchema'>>(
+        (acc, layer) => {
+          acc.availableLayerIds.add(layer.id);
+          acc.attrsSchemas.set(layer.id, makeAttrsSchema(layer.attributes));
+          acc.sourceLayerIdsSchemas.set(
+            layer.id,
+            makeSourceLayerIdsSchema(layer.sourceLayerIds)
+          );
 
-        return acc;
-      },
-      {
-        layerIds: [],
-        attrsSchemas: new Map(),
-        sourceLayerIdsSchema: new Map()
-      }
-    );
+          return acc;
+        },
+        {
+          availableLayerIds: new Set(),
+          attrsSchemas: new Map(),
+          sourceLayerIdsSchemas: new Map()
+        }
+      );
 
     const context: ValidationContext = {
-      LayerIdSchema: makeLayerIdSchema(summary.layerIds),
-      attrsSchemas: summary.attrsSchemas,
-      sourceLayerIdsSchemas: summary.sourceLayerIdsSchema,
-      availableLayerIds: new Set(summary.layerIds)
+      LayerIdSchema: makeLayerIdSchema(availableLayerIds),
+      availableLayerIds,
+      attrsSchemas,
+      sourceLayerIdsSchemas
     };
 
     const diffs = (completion.choices[0].message.parsed?.diffs ?? []).map(
@@ -454,22 +444,21 @@ function validateDiff(
 /**
  * Construct the schema for the layerId field for a diff.
  *
- * @param layerIds An array of the IDs of the current layers on the map.
+ * @param layerIds The IDs of the current layers on the map.
  * @returns A Zod schema for the layerId field of a generated diff.
  */
-function makeLayerIdSchema(layerIds: string[]) {
+function makeLayerIdSchema(layerIds: Set<string>) {
   const freshLayerIdSchema = z
     .string()
     .regex(/^[a-z0-9]+(?:_[a-z0-9]+)*__[a-z0-9]+$/);
 
-  if (layerIds.length === 0) {
+  if (layerIds.size === 0) {
     return freshLayerIdSchema;
   }
 
   return z.union([
-    z.literal(layerIds[0]),
     freshLayerIdSchema,
-    ...layerIds.slice(1).map((id) => z.literal(id))
+    ...Array.from(layerIds, (id) => z.literal(id))
   ]);
 }
 

@@ -71,7 +71,7 @@ ${inferCRS()}`);
  * Generate a SQL CREATE TABLE statement for a given layerId and data source.
  *
  * @param layerId The layerId to use as the table name.
- * @param source The data source, either a
+ * @param source The data source, either a URL or file name.
  * @returns A SQL CREATE TABLE statement.
  */
 export function generateCreateTableStatement(
@@ -515,6 +515,7 @@ export function toFeatureCollection(
   };
 }
 
+/** Module-level state controlling the preview promise queue. */
 let previewController = new AbortController();
 let previewQueue: Promise<unknown> = Promise.resolve();
 
@@ -532,11 +533,17 @@ export function runPreviewQuery(
   conn: AsyncDuckDBConnection,
   query: string
 ): Promise<FeatureCollection | null> {
+  // Send any abort signal for any in-flight previews.
   previewController.abort();
+
+  // Re-assign previewController for this preview.
   previewController = new AbortController();
   const { signal } = previewController;
+
+  // cancel pending DuckDB queries for in-flight previews.
   void conn.cancelSent();
 
+  // Run the active preview on the promise queue.
   const preview = previewQueue
     .then(async () => {
       if (signal.aborted) {
