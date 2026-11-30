@@ -5,6 +5,7 @@ import { db } from '#lib/state/db.svelte.ts';
 import { map } from '#lib/state/map.svelte.ts';
 import type { CartoKitTableSource } from '#lib/types/source.ts';
 import { readTableAsGeoJSON } from '#lib/utils/db.ts';
+import { getTransitiveLayerDescendants } from '#lib/utils/ir.ts';
 
 /**
  * Reconcile transformation-related {@link CartoKitDiff}s based on the target
@@ -22,17 +23,29 @@ export async function reconTransformationDiffs(
 
   switch (diff.type) {
     case 'update-buffer-distance': {
-      const layer = targetIR.layers[diff.layerId];
-      const source = layer.source as CartoKitTableSource;
+      const entries = [
+        {
+          layerId: diff.layerId,
+          source: targetIR.layers[diff.layerId].source as CartoKitTableSource
+        },
+        ...Array.from(getTransitiveLayerDescendants(targetIR, diff.layerId))
+          .filter((descendant) => !targetIR.layers[descendant].layout.deleted)
+          .map((descendant) => ({
+            layerId: descendant,
+            source: targetIR.layers[descendant].source as CartoKitTableSource
+          }))
+      ];
 
       // Read the rebuilt table and swap it into the layer's existing source.
-      const geojson = await readTableAsGeoJSON(
-        db.value!.conn,
-        layer.id,
-        source.table
-      );
+      for (const { layerId, source } of entries) {
+        const geojson = await readTableAsGeoJSON(
+          db.value!.conn,
+          layerId,
+          source.table
+        );
 
-      map.value!.getSource<GeoJSONSource>(layer.id)?.setData(geojson);
+        map.value!.getSource<GeoJSONSource>(layerId)?.setData(geojson);
+      }
 
       break;
     }
