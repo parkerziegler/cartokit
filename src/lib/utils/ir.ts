@@ -1,13 +1,16 @@
 import type { CartoKitIR } from '#lib/types/index.ts';
 
 /**
- * Get the ids of the layers directly derived from the queried layer.
+ * Get the ids of the layers derived from the queried layer, directly or
+ * transitively. This includes soft-deleted layers whose data is still required
+ * to support downstream layers that are rendered.
  *
  * @param ir The {@link CartoKitIR}.
  * @param parentLayerId The id of the parent layer.
- * @returns The ids of the layers whose source is a table read from the parent.
+ * @returns The ids of the descendant layers, ordered such that each layer
+ * precedes its own descendants.
  */
-export function getLayerDescendants(
+export function getTransitiveLayerDescendants(
   ir: CartoKitIR,
   parentLayerId: string
 ): Set<string> {
@@ -17,9 +20,14 @@ export function getLayerDescendants(
     if (
       layer.source.type === 'table' &&
       layer.source.location.parentLayerId === parentLayerId &&
-      !layer.layout.deleted
+      isLayerDataRequired(ir, layer.id)
     ) {
       descendants.add(layer.id);
+
+      // Recursive call.
+      for (const descendant of getTransitiveLayerDescendants(ir, layer.id)) {
+        descendants.add(descendant);
+      }
     }
   }
 

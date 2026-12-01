@@ -4,6 +4,7 @@ import { db } from '#lib/state/db.svelte.ts';
 import type { CartoKitTableSource } from '#lib/types/source.ts';
 import type { BufferTransformation } from '#lib/types/transformation.ts';
 import { createTable } from '#lib/utils/db.ts';
+import { getTransitiveLayerDescendants } from '#lib/utils/ir.ts';
 
 /**
  * Patch transformation-related {@link CartoKitDiff}s for the current
@@ -39,14 +40,26 @@ export async function patchTransformationDiffs(
       // Apply the patch.
       transformation.args.distance = diff.payload.distance;
 
-      // Rebuild the derived table from its parent using the new distance.
-      await db.value!.conn.query(`DROP TABLE IF EXISTS ${diff.layerId};`);
-      source.table = await createTable({
-        db: db.value!.db,
-        conn: db.value!.conn,
-        layerId: diff.layerId,
-        location: source.location
-      });
+      const entries = [
+        { layerId: diff.layerId, source },
+        ...Array.from(getTransitiveLayerDescendants(ir, diff.layerId)).map(
+          (descendant) => ({
+            layerId: descendant,
+            source: ir.layers[descendant].source as CartoKitTableSource
+          })
+        )
+      ];
+
+      // Rebuild each affected table from its parent.
+      for (const { layerId, source } of entries) {
+        await db.value!.conn.query(`DROP TABLE IF EXISTS ${layerId};`);
+        source.table = await createTable({
+          db: db.value!.db,
+          conn: db.value!.conn,
+          layerId,
+          location: source.location
+        });
+      }
 
       break;
     }

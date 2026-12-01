@@ -102,6 +102,7 @@ export async function showControlPoints({
       </svg>
     `;
       el.style.cursor = 'grab';
+      el.dataset.testid = `control-point-${direction}`;
 
       const marker = new Marker({
         element: el,

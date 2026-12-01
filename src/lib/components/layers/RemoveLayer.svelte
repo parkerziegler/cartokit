@@ -13,7 +13,7 @@
   import { ir } from '#lib/stores/ir.ts';
   import type { CartoKitLayer } from '#lib/types/index.ts';
   import { conjugate, pluralize } from '#lib/utils/formatters/shared.ts';
-  import { getLayerDescendants } from '#lib/utils/ir.ts';
+  import { getTransitiveLayerDescendants } from '#lib/utils/ir.ts';
 
   interface Props {
     layer: CartoKitLayer;
@@ -26,7 +26,7 @@
   let { left, top } = $derived.by(
     () => ref?.getBoundingClientRect() ?? new DOMRect(0, 0, 0, 0)
   );
-  let descendants = $derived(getLayerDescendants($ir, layer.id));
+  let descendants = $derived(getTransitiveLayerDescendants($ir, layer.id));
 
   async function onClick() {
     if (descendants.size > 0) {
