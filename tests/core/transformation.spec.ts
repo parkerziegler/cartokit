@@ -2,7 +2,9 @@ import * as path from 'node:path';
 import * as url from 'node:url';
 
 import { expect, test } from '@playwright/test';
+import * as turf from '@turf/turf';
 
+import { queryFeatureAt } from '../utils/feature';
 import { waitForMapIdle } from '../utils/idle';
 import { openCartokit } from '../utils/navigate';
 
@@ -418,6 +420,152 @@ test.describe('transformation', () => {
 
       // Ensure the buffered layer still exists.
       expect(layerEntries).toHaveCount(1);
+    });
+  });
+
+  test.describe('Transformation reactivity', () => {
+    test.beforeEach(async ({ page }) => {
+      await openCartokit(page);
+
+      // Open the Add Layer modal.
+      await page.getByTestId('add-layer-button').click();
+      await expect(page.getByTestId('add-layer-modal')).toBeVisible();
+
+      // Select the From Gallery tab.
+      await page.getByRole('tab', { name: 'From Gallery' }).click();
+
+      // Add the US Power Plants layer.
+      await page.getByRole('button', { name: /US Power Plants/ }).click();
+
+      // Ensure the Add Layer modal is no longer visible.
+      await expect(page.getByTestId('add-layer-modal')).not.toBeVisible({
+        timeout: 10000
+      });
+
+      // Wait for the map to tile and render the data.
+      await waitForMapIdle(page);
+    });
+
+    test('should recompute descendant layers when changing ancestor parameters', async ({
+      page
+    }) => {
+      // Right click on a Point feature.
+      await page
+        .locator('#map')
+        .click({ button: 'right', position: { x: 500, y: 350 } });
+
+      const contextMenu = page.getByTestId('context-menu');
+      await expect(contextMenu).toBeVisible();
+
+      // Click the Buffer entry.
+      const bufferButton = contextMenu.getByText('Buffer');
+      await bufferButton.click();
+
+      // Wait for the data to tile.
+      await waitForMapIdle(page);
+
+      // Ensure the Layers Panel shows two entries.
+      const layerEntries = page.getByTestId('layer-entry');
+      await expect(layerEntries).toHaveCount(2);
+
+      // Zoom in around the buffered point so the Buffer polygon is large enough
+      // to click inside without hitting its control points, which swallow
+      // right clicks.
+      await page.evaluate(() => {
+        const map = window.__map!;
+        map.easeTo({
+          zoom: map.getZoom() + 1,
+          around: map.unproject([500, 350]),
+          duration: 0
+        });
+      });
+      await waitForMapIdle(page);
+
+      // Select one of the Buffer polygons to bring up control points. Click
+      // diagonally off-center so only the Buffer polygon is hit, not the
+      // source point or the control points at the polygon's cardinal extents.
+      const insideBuffer = { x: 520, y: 370 };
+      await page.locator('#map').click({ position: insideBuffer });
+      const controlPoint = page.getByTestId('control-point-East');
+
+      await expect(controlPoint).toBeVisible();
+
+      // Right click and trigger the Envelope transformation.
+      await page
+        .locator('#map')
+        .click({ button: 'right', position: insideBuffer });
+
+      const envelopeButton = contextMenu.getByText('Envelope');
+      await envelopeButton.click();
+
+      // Wait for the data to tile.
+      await waitForMapIdle(page);
+
+      // Ensure the Layers Panel shows three entries.
+      await expect(layerEntries).toHaveCount(3);
+
+      // Get the initial bounds of a feature in the Envelope layer. The layer is
+      // added before its DuckDB query resolves, so the map can go idle with an
+      // empty source; poll until the feature renders.
+      const envelopeLayerId = 'us_power_plants_buffers_envelopes__3';
+      await expect
+        .poll(() => queryFeatureAt(page, envelopeLayerId, [500, 350]))
+        .toBeDefined();
+      const initialFeature = (await queryFeatureAt(
+        page,
+        envelopeLayerId,
+        [500, 350]
+      ))!;
+
+      const [minInitialX, minInitialY, maxInitialX, maxInitialY] = turf.bbox(
+        initialFeature.geometry
+      );
+
+      // Drag the control point.
+      const bbox = await controlPoint.boundingBox();
+
+      if (bbox) {
+        await controlPoint.hover();
+        await page.mouse.down();
+        await page.mouse.move(
+          bbox.x + bbox.width / 2 + 10,
+          bbox.y + bbox.height / 2
+        );
+        await page.mouse.up();
+      }
+
+      // Wait for the data to tile.
+      await waitForMapIdle(page);
+
+      // Confirm that the Envelope bounds were recomputed.
+      await expect
+        .poll(async () => {
+          const recomputedFeature = await queryFeatureAt(
+            page,
+            envelopeLayerId,
+            [500, 350],
+            initialFeature.id
+          );
+
+          if (!recomputedFeature) {
+            return false;
+          }
+
+          const [
+            minRecomputedX,
+            minRecomputedY,
+            maxRecomputedX,
+            maxRecomputedY
+          ] = turf.bbox(recomputedFeature.geometry);
+
+          return (
+            minRecomputedX < minInitialX &&
+            minRecomputedY < minInitialY &&
+            maxRecomputedX > maxInitialX &&
+            maxRecomputedY > maxInitialY
+          );
+        })
+        .toBe(true);
     });
   });
 });
