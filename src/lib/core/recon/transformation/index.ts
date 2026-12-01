@@ -29,14 +29,15 @@ export async function reconTransformationDiffs(
           source: targetIR.layers[diff.layerId].source as CartoKitTableSource
         },
         ...Array.from(getTransitiveLayerDescendants(targetIR, diff.layerId))
-          .filter((descendant) => !targetIR.layers[descendant].layout.deleted)
+          .filter((descendant) => !targetIR.layers[descendant].layout.deleted) // Avoid redrawing soft-deleted layers.
           .map((descendant) => ({
             layerId: descendant,
             source: targetIR.layers[descendant].source as CartoKitTableSource
           }))
       ];
 
-      // Read the rebuilt table and swap it into the layer's existing source.
+      // Read all affected tables and swap them into their respective layers'
+      // existing sources.
       for (const { layerId, source } of entries) {
         const geojson = await readTableAsGeoJSON(
           db.value!.conn,

@@ -6,8 +6,8 @@ import {
   DEFAULT_SIZE,
   DEFAULT_STROKE_OPACITY,
   DEFAULT_STROKE_WIDTH
-} from './constants';
-import { getTransitiveLayerDescendants } from './ir';
+} from '#lib/utils/constants.ts';
+import { getTransitiveLayerDescendants } from '#lib/utils/ir.ts';
 
 const ir: CartoKitIR = {
   center: [-98.35, 39.5],
