@@ -25,6 +25,7 @@
   import { contextMenu } from '#lib/state/context-menu.svelte.ts';
   import { db } from '#lib/state/db.svelte.ts';
   import { error } from '#lib/state/error.svelte.ts';
+  import { feature } from '#lib/state/feature.svelte.ts';
   import { initHistory } from '#lib/state/history.svelte.ts';
   import { layerId } from '#lib/state/layerId.svelte.ts';
   import { map as mapState } from '#lib/state/map.svelte.ts';
@@ -262,7 +263,12 @@
     </div>
   {/if}
   <Cursor />
-  <ControlPoints />
   <Popup />
   <ContextMenu />
+  {#if feature.value && typeof feature.value.id === 'number'}
+    <ControlPoints
+      featureId={feature.value.id}
+      layerId={feature.value.layerId}
+    />
+  {/if}
 </main>
