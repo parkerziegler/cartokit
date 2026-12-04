@@ -403,7 +403,7 @@ test.describe('transformation', () => {
 
       // Click the Remove Layer button for the upstream layer.
       const upstreamLayer = layerEntries.filter({ hasNotText: '(Buffers)' });
-      upstreamLayer.getByTestId('remove-layer-button').click();
+      await upstreamLayer.getByTestId('remove-layer-button').click();
 
       // Confirm the Remove Layer dialog appears.
       const confirmRemoveLayerDialog = page.getByTestId(
@@ -419,7 +419,7 @@ test.describe('transformation', () => {
         .click();
 
       // Ensure the buffered layer still exists.
-      expect(layerEntries).toHaveCount(1);
+      await expect(layerEntries).toHaveCount(1);
     });
   });
 
@@ -449,6 +449,10 @@ test.describe('transformation', () => {
     test('should recompute descendant layers when changing ancestor parameters', async ({
       page
     }) => {
+      // Rebuilding and re-tiling the Buffer and Envelope layers is slow on CI
+      // runners without GPU acceleration.
+      test.slow();
+
       // Right click on a Point feature.
       await page
         .locator('#map')
@@ -539,32 +543,37 @@ test.describe('transformation', () => {
 
       // Confirm that the Envelope bounds were recomputed.
       await expect
-        .poll(async () => {
-          const recomputedFeature = await queryFeatureAt(
-            page,
-            envelopeLayerId,
-            [500, 350],
-            initialFeature.id
-          );
+        .poll(
+          async () => {
+            const recomputedFeature = await queryFeatureAt(
+              page,
+              envelopeLayerId,
+              [500, 350],
+              initialFeature.id
+            );
 
-          if (!recomputedFeature) {
-            return false;
-          }
+            if (!recomputedFeature) {
+              return false;
+            }
 
-          const [
-            minRecomputedX,
-            minRecomputedY,
-            maxRecomputedX,
-            maxRecomputedY
-          ] = turf.bbox(recomputedFeature.geometry);
+            const [
+              minRecomputedX,
+              minRecomputedY,
+              maxRecomputedX,
+              maxRecomputedY
+            ] = turf.bbox(recomputedFeature.geometry);
 
-          return (
-            minRecomputedX < minInitialX &&
-            minRecomputedY < minInitialY &&
-            maxRecomputedX > maxInitialX &&
-            maxRecomputedY > maxInitialY
-          );
-        })
+            return (
+              minRecomputedX < minInitialX &&
+              minRecomputedY < minInitialY &&
+              maxRecomputedX > maxInitialX &&
+              maxRecomputedY > maxInitialY
+            );
+          },
+          // Envelope rendering will be slow without a GPU in CI; provide
+          // additional time beyond the poll's 5s default timeout.
+          { timeout: 20_000 }
+        )
         .toBe(true);
     });
   });
@@ -625,6 +634,10 @@ test.describe('transformation', () => {
     test('should update the rendered Buffer and its control points when typing a new distance', async ({
       page
     }) => {
+      // Rebuilding and re-tiling the Buffer layer is slow on CI runners
+      // without GPU acceleration.
+      test.slow();
+
       // Right click on a Point feature.
       await page
         .locator('#map')
@@ -695,28 +708,33 @@ test.describe('transformation', () => {
 
       // Confirm that the rendered Buffer grew in every direction.
       await expect
-        .poll(async () => {
-          const updatedFeature = await queryFeatureAt(
-            page,
-            bufferLayerId,
-            [500, 350],
-            initialFeature.id
-          );
+        .poll(
+          async () => {
+            const updatedFeature = await queryFeatureAt(
+              page,
+              bufferLayerId,
+              [500, 350],
+              initialFeature.id
+            );
 
-          if (!updatedFeature) {
-            return false;
-          }
+            if (!updatedFeature) {
+              return false;
+            }
 
-          const [minUpdatedX, minUpdatedY, maxUpdatedX, maxUpdatedY] =
-            turf.bbox(updatedFeature.geometry);
+            const [minUpdatedX, minUpdatedY, maxUpdatedX, maxUpdatedY] =
+              turf.bbox(updatedFeature.geometry);
 
-          return (
-            minUpdatedX < minInitialX &&
-            minUpdatedY < minInitialY &&
-            maxUpdatedX > maxInitialX &&
-            maxUpdatedY > maxInitialY
-          );
-        })
+            return (
+              minUpdatedX < minInitialX &&
+              minUpdatedY < minInitialY &&
+              maxUpdatedX > maxInitialX &&
+              maxUpdatedY > maxInitialY
+            );
+          },
+          // Envelope rendering will be slow without a GPU in CI; provide
+          // additional time beyond the poll's 5s default timeout.
+          { timeout: 20_000 }
+        )
         .toBe(true);
 
       // Confirm that each control point moved outward along its axis.
