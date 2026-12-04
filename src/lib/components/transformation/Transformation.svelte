@@ -1,7 +1,7 @@
 <script lang="ts">
   import { snakeCase, uniqueId } from 'lodash-es';
   import type { GeoJSONSource } from 'maplibre-gl';
-  import { onMount, untrack } from 'svelte';
+  import { onMount } from 'svelte';
   import { slide } from 'svelte/transition';
 
   import { tooltip } from '#lib/attachments/tooltip.ts';
@@ -146,8 +146,9 @@
     clearTimeout(timeoutId);
   }
 
-  function onMouseEnter() {
+  async function onMouseEnter() {
     hovering = true;
+    await speculate();
   }
 
   function onMouseLeave() {
@@ -185,11 +186,14 @@
     editingParams = !editingParams;
   }
 
+  async function onInput(distance: number) {
+    transformation.args.distance = distance;
+    await speculate();
+  }
+
   function removePreview(layerId: string) {
     // Ensure an in-flight speculation doesn't re-add the preview.
-    if (db.value) {
-      void invalidatePreviewQueries(db.value.conn);
-    }
+    void invalidatePreviewQueries(db.value!.conn);
 
     const id = `${layerId}-speculate`;
 
@@ -201,15 +205,6 @@
       map.value.removeSource(id);
     }
   }
-
-  // Re-run the live preview whenever args change while hovering.
-  $effect(() => {
-    $state.snapshot(transformation.args);
-
-    if (hovering || (editingParams && ref.contains(document.activeElement))) {
-      untrack(() => speculate());
-    }
-  });
 
   $effect(() => {
     if (!hovering && !editingParams) {
@@ -254,7 +249,10 @@
   {#if editingParams}
     <div transition:slide>
       {#if transformation.type === 'Buffer'}
-        <BufferParams bind:args={transformation.args} />
+        <BufferParams
+          distance={transformation.args.distance}
+          oninput={onInput}
+        />
       {/if}
     </div>
   {/if}

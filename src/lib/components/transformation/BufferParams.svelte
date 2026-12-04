@@ -1,24 +1,76 @@
 <script lang="ts">
-  import type { BufferTransformation } from '#lib/types/transformation.ts';
+  import { isolateEvents } from '#lib/attachments/isolate-events.ts';
+  import type { ClassValue } from 'svelte/elements';
 
   interface Props {
-    args: BufferTransformation['args'];
+    class?: ClassValue;
+    distance: number;
+    onchange?: (distance: number) => Promise<void>;
+    oninput: (distance: number) => void;
+    style?: string;
   }
 
-  let { args = $bindable() }: Props = $props();
+  let {
+    class: className,
+    distance,
+    onchange,
+    oninput,
+    style = ''
+  }: Props = $props();
 
   const fieldId = 'buffer-distance-input';
+
+  function onChange(
+    event: Event & { currentTarget: EventTarget & HTMLInputElement }
+  ) {
+    const value = parseFloat(event.currentTarget.value);
+    if (!Number.isFinite(value)) {
+      return;
+    }
+
+    onchange?.(value);
+  }
+
+  function onInput(
+    event: Event & { currentTarget: EventTarget & HTMLInputElement }
+  ) {
+    const value = parseFloat(event.currentTarget.value);
+
+    if (!Number.isFinite(value)) {
+      return;
+    }
+
+    oninput(value);
+  }
 </script>
 
-<div class="flex flex-col">
-  <div class="flex items-center justify-between px-2 py-1 text-white">
-    <label class="text-slate-400" for={fieldId}>Distance (m)</label>
-    <input
-      id={fieldId}
-      step={1000}
-      type="number"
-      bind:value={args.distance}
-      class="w-16 border border-transparent bg-inherit p-1 text-right hover:border-slate-600 focus:border-slate-600"
-    />
-  </div>
+<div
+  class={[
+    'flex items-center justify-between px-2 py-1 text-xs text-white',
+    className
+  ]}
+  {style}
+>
+  <label class="whitespace-nowrap text-slate-400" for={fieldId}
+    >Distance (m)</label
+  >
+  <input
+    {@attach isolateEvents([
+      'click',
+      'contextmenu',
+      'dblclick',
+      'keydown',
+      'mousedown',
+      'pointerdown',
+      'touchstart'
+    ])}
+    id={fieldId}
+    step={1000}
+    type="number"
+    value={distance}
+    onchange={onChange}
+    oninput={onInput}
+    maxlength="8"
+    class="field-sizing-content min-w-8 border border-transparent bg-inherit p-1 text-right hover:border-slate-600 focus:border-slate-600"
+  />
 </div>

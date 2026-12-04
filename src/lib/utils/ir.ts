@@ -77,3 +77,23 @@ export function isLayerDataRequired(ir: CartoKitIR, layerId: string): boolean {
     hasDescendantsRequiringData(ir, layerId)
   );
 }
+
+/**
+ * Get the ancestor layerId (parentLayerId) for a layer.
+ *
+ * @param ir The {@link CartoKitIR}.
+ * @param layerId The id of the layer.
+ * @return The queried layer's parentLayerId, or undefined if it has none.
+ */
+export function getLayerAncestorId(
+  ir: CartoKitIR,
+  layerId: string
+): string | undefined {
+  const layer = ir.layers[layerId];
+
+  if (layer.source.type === 'table') {
+    return layer.source.location.parentLayerId;
+  }
+
+  return undefined;
+}

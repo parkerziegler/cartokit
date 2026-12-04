@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import * as url from 'node:url';
 
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import * as turf from '@turf/turf';
 
 import { queryFeatureAt } from '../utils/feature';
@@ -566,6 +566,175 @@ test.describe('transformation', () => {
           );
         })
         .toBe(true);
+    });
+  });
+
+  test.describe('Transformation interactions', () => {
+    const DIRECTIONS = ['North', 'East', 'South', 'West'] as const;
+
+    /**
+     * Get the client xy center of each control point.
+     *
+     * @param page The Playwright {@link Page} instance.
+     * @returns A map from direction to the control point's client xy center.
+     */
+    async function getControlPointCenters(
+      page: Page
+    ): Promise<Record<(typeof DIRECTIONS)[number], { x: number; y: number }>> {
+      const entries = await Promise.all(
+        DIRECTIONS.map(async (direction) => {
+          const bbox = (await page
+            .getByTestId(`control-point-${direction}`)
+            .boundingBox())!;
+
+          return [
+            direction,
+            { x: bbox.x + bbox.width / 2, y: bbox.y + bbox.height / 2 }
+          ] as const;
+        })
+      );
+
+      return Object.fromEntries(entries) as Record<
+        (typeof DIRECTIONS)[number],
+        { x: number; y: number }
+      >;
+    }
+
+    test.beforeEach(async ({ page }) => {
+      await openCartokit(page);
+
+      // Open the Add Layer modal.
+      await page.getByTestId('add-layer-button').click();
+      await expect(page.getByTestId('add-layer-modal')).toBeVisible();
+
+      // Select the From Gallery tab.
+      await page.getByRole('tab', { name: 'From Gallery' }).click();
+
+      // Add the US Power Plants layer.
+      await page.getByRole('button', { name: /US Power Plants/ }).click();
+
+      // Ensure the Add Layer modal is no longer visible.
+      await expect(page.getByTestId('add-layer-modal')).not.toBeVisible({
+        timeout: 10000
+      });
+
+      // Wait for the map to tile and render the data.
+      await waitForMapIdle(page);
+    });
+
+    test('should update the rendered Buffer and its control points when typing a new distance', async ({
+      page
+    }) => {
+      // Right click on a Point feature.
+      await page
+        .locator('#map')
+        .click({ button: 'right', position: { x: 500, y: 350 } });
+
+      const contextMenu = page.getByTestId('context-menu');
+      await expect(contextMenu).toBeVisible();
+
+      // Click the Buffer entry.
+      await contextMenu.getByText('Buffer').click();
+
+      // Wait for the data to tile.
+      await waitForMapIdle(page);
+
+      // Ensure the Layers Panel shows two entries.
+      const layerEntries = page.getByTestId('layer-entry');
+      await expect(layerEntries).toHaveCount(2);
+
+      // Zoom in around the buffered point so the Buffer polygon is large enough
+      // to click inside without hitting its control points.
+      await page.evaluate(() => {
+        const map = window.__map!;
+        map.easeTo({
+          zoom: map.getZoom() + 1,
+          around: map.unproject([500, 350]),
+          duration: 0
+        });
+      });
+      await waitForMapIdle(page);
+
+      // Get the initial bounds of the Buffer polygon. The layer is added before
+      // its DuckDB query resolves, so the map can go idle with an empty source;
+      // poll until the feature renders.
+      const bufferLayerId = 'us_power_plants_buffers__2';
+      await expect
+        .poll(() => queryFeatureAt(page, bufferLayerId, [500, 350]))
+        .toBeDefined();
+      const initialFeature = (await queryFeatureAt(
+        page,
+        bufferLayerId,
+        [500, 350]
+      ))!;
+
+      const [minInitialX, minInitialY, maxInitialX, maxInitialY] = turf.bbox(
+        initialFeature.geometry
+      );
+
+      // Select the Buffer polygon to bring up its control points. Click
+      // diagonally off-center so only the Buffer polygon is hit, not the
+      // source point or the control points at the polygon's cardinal extents.
+      await page.locator('#map').click({ position: { x: 520, y: 370 } });
+      await expect(page.getByTestId('control-point-East')).toBeVisible();
+
+      const initialCenters = await getControlPointCenters(page);
+
+      // Grow the Buffer distance by typing into the distance input.
+      const distanceInput = page.getByLabel('Distance (m)');
+      await expect(distanceInput).toBeVisible();
+
+      const distance = Math.round(
+        Number(await distanceInput.inputValue()) * 1.25
+      );
+      await distanceInput.fill(distance.toString());
+      await distanceInput.press('Enter');
+
+      // Wait for the data to tile.
+      await waitForMapIdle(page);
+
+      // Confirm that the rendered Buffer grew in every direction.
+      await expect
+        .poll(async () => {
+          const updatedFeature = await queryFeatureAt(
+            page,
+            bufferLayerId,
+            [500, 350],
+            initialFeature.id
+          );
+
+          if (!updatedFeature) {
+            return false;
+          }
+
+          const [minUpdatedX, minUpdatedY, maxUpdatedX, maxUpdatedY] =
+            turf.bbox(updatedFeature.geometry);
+
+          return (
+            minUpdatedX < minInitialX &&
+            minUpdatedY < minInitialY &&
+            maxUpdatedX > maxInitialX &&
+            maxUpdatedY > maxInitialY
+          );
+        })
+        .toBe(true);
+
+      // Confirm that each control point moved outward along its axis.
+      await expect
+        .poll(async () => {
+          const centers = await getControlPointCenters(page);
+
+          return (
+            centers.North.y < initialCenters.North.y &&
+            centers.East.x > initialCenters.East.x &&
+            centers.South.y > initialCenters.South.y &&
+            centers.West.x < initialCenters.West.x
+          );
+        })
+        .toBe(true);
+
+      // Ensure the typed distance is retained.
+      await expect(distanceInput).toHaveValue(distance.toString());
     });
   });
 });
