@@ -245,8 +245,8 @@ importers:
         specifier: ^15.9.0
         version: 15.9.0
       ts-blank-space:
-        specifier: ^0.9.0
-        version: 0.9.0
+        specifier: ^0.10.0
+        version: 0.10.1
       zod:
         specifier: 4.5.4
         version: 4.5.4
@@ -3068,8 +3068,8 @@ packages:
     peerDependencies:
       typescript: '>=4.8.4'
 
-  ts-blank-space@0.9.0:
-    resolution: {integrity: sha512-TU6coIZm6RxGgAjroRKmi6aCQ7Pq7cT+1I+bTKBepD6joOuWqUCOptVlz+eurqTnatnQOimlR8XB5sQZ6ULwbw==}
+  ts-blank-space@0.10.1:
+    resolution: {integrity: sha512-BPsZyFd1/HFAKgJOV4ZMSQtEe6DxlEDkM4bWDscEFfX1nLOpbKrflhXa85e8kl8i3CZz5iCT2GSTSwBMeYpzkA==}
     engines: {node: '>=18.0.0'}
 
   tslib@2.9.1:
@@ -6629,7 +6629,7 @@ snapshots:
     dependencies:
       typescript: 6.0.3
 
-  ts-blank-space@0.9.0:
+  ts-blank-space@0.10.1:
     dependencies:
       typescript: 6.0.3
 
