@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { isolateEvents } from '#lib/attachments/isolate-events.ts';
   import type { ClassValue } from 'svelte/elements';
+
+  import { isolateEvents } from '#lib/attachments/isolate-events.ts';
 
   interface Props {
     class?: ClassValue;
@@ -35,7 +36,6 @@
     event: Event & { currentTarget: EventTarget & HTMLInputElement }
   ) {
     const value = parseFloat(event.currentTarget.value);
-
     if (!Number.isFinite(value)) {
       return;
     }
@@ -55,7 +55,7 @@
     >Distance (m)</label
   >
   <input
-    {@attach isolateEvents([
+    {@attach isolateEvents<HTMLInputElement>([
       'click',
       'contextmenu',
       'dblclick',

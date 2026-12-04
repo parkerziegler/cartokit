@@ -7,9 +7,9 @@ import { on } from 'svelte/events';
  * @param events The event types to stop.
  * @returns An {@link Attachment} to be used in a Svelte component.
  */
-export function isolateEvents(
+export function isolateEvents<T extends HTMLElement>(
   events: (keyof HTMLElementEventMap)[]
-): Attachment<HTMLElement> {
+): Attachment<T> {
   return (element) => {
     const offs = events.map((type) =>
       on(element, type, (event) => event.stopPropagation())

@@ -8,8 +8,8 @@
 
 <script lang="ts">
   import { Marker, type MarkerDragEvent } from 'maplibre-gl';
-
   import { onMount, type Snippet } from 'svelte';
+
   import { map } from '#lib/state/map.svelte.ts';
   import { ir } from '#lib/stores/ir.ts';
   import type { Direction } from '#lib/types/transformation.ts';
@@ -41,13 +41,6 @@
 
   function onDragStart() {
     ir.update((ir) => {
-      for (const layer of Object.values(ir.layers)) {
-        if (layer.layout.tooltip.visible) {
-          layer.layout.tooltip.visible = false;
-          hideTooltip.push(layer.id);
-        }
-      }
-
       hideTooltip = Object.values(ir.layers).reduce<string[]>((acc, layer) => {
         if (layer.layout.tooltip.visible) {
           layer.layout.tooltip.visible = false;
@@ -81,6 +74,14 @@
     }
 
     await ondragend(delta);
+
+    ir.update((ir) => {
+      hideTooltip.forEach((layerId) => {
+        ir.layers[layerId].layout.tooltip.visible = true;
+      });
+
+      return ir;
+    });
 
     hideTooltip = [];
   }

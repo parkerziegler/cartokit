@@ -3,18 +3,19 @@
   import { get } from 'svelte/store';
 
   import ControlPoint from '#lib/components/mouse/ControlPoint.svelte';
+  import BufferParams from '#lib/components/transformation/BufferParams.svelte';
+  import { applyDiff } from '#lib/core/diff/index.ts';
   import { db } from '#lib/state/db.svelte.ts';
   import { map } from '#lib/state/map.svelte.ts';
   import { ir } from '#lib/stores/ir.ts';
-  import { invalidatePreviewQueries, quoteIdentifier } from '#lib/utils/db.ts';
-  import { getLayerAncestorId } from '#lib/utils/ir.ts';
   import type { Direction } from '#lib/types/transformation.ts';
-  import BufferParams from '../transformation/BufferParams.svelte';
   import {
     generateViewportTransformationQuery,
+    invalidatePreviewQueries,
+    quoteIdentifier,
     runPreviewQuery
   } from '#lib/utils/db.ts';
-  import { applyDiff } from '#lib/core/diff/index.ts';
+  import { getLayerAncestorId } from '#lib/utils/ir.ts';
 
   interface Props {
     featureId: number;
@@ -43,11 +44,7 @@
   );
   let delta = $state(0);
 
-  async function dropControlPoints(
-    featureId: number,
-    layerId: string,
-    signal: AbortSignal
-  ) {
+  async function dropControlPoints(signal: AbortSignal) {
     // Avoid subscribing to the IR — otherwise, any IR update will re-call this
     // function via the $effect below.
     const source = get(ir).layers[layerId].source;
@@ -84,7 +81,7 @@
   }
 
   async function preview(delta: number) {
-    if (!layerId || !parentLayerId || !table || bufferDistance === undefined) {
+    if (!parentLayerId || !table || bufferDistance === undefined) {
       return;
     }
 
@@ -115,11 +112,7 @@
   }
 
   async function commit(committedDelta: number) {
-    if (
-      !layerId ||
-      typeof featureId !== 'number' ||
-      bufferDistance === undefined
-    ) {
+    if (bufferDistance === undefined) {
       return;
     }
 
@@ -134,7 +127,7 @@
     });
 
     // Re-derive the origins from the rebuilt geometry.
-    await dropControlPoints(featureId, layerId, new AbortController().signal);
+    await dropControlPoints(new AbortController().signal);
 
     delta = 0;
   }
@@ -162,7 +155,7 @@
     locations = [];
 
     const controller = new AbortController();
-    void dropControlPoints(featureId, layerId, controller.signal);
+    void dropControlPoints(controller.signal);
 
     return () => {
       controller.abort();
