@@ -14,6 +14,7 @@
     bodyClass?: string;
     containerClass?: string;
     tablistClass?: string;
+    tablistAction?: Snippet;
     children: Snippet;
   }
 
@@ -21,7 +22,8 @@
     children,
     bodyClass = '',
     containerClass = '',
-    tablistClass = 'flex gap-6 border-b border-b-slate-400 px-4'
+    tablistClass = 'flex gap-6 border-b border-b-slate-400 px-4',
+    tablistAction
   }: Props = $props();
   const panelId = $props.id();
 
@@ -37,9 +39,12 @@
 </script>
 
 <div class={['flex flex-col', containerClass]}>
-  <ul role="tablist" class={['shrink-0', tablistClass]}>
-    {@render children()}
-  </ul>
+  <div class="flex shrink-0 items-center justify-between">
+    <ul role="tablist" class={tablistClass}>
+      {@render children()}
+    </ul>
+    {@render tablistAction?.()}
+  </div>
   <div
     id={ctx.panelId}
     role="tabpanel"

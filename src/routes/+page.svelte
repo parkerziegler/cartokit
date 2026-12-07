@@ -34,7 +34,6 @@
   import { layout } from '#lib/stores/layout.ts';
   import { applyCustomBasemapLabels } from '#lib/utils/basemap.ts';
   import { initDB } from '#lib/utils/db.ts';
-  import { registerKeybinding } from '#lib/utils/keybinding.ts';
 
   interface Props {
     data: PageData;
@@ -152,10 +151,6 @@
     });
 
     const destroyHistory = initHistory();
-    const deregisterKeybinding = registerKeybinding(
-      's',
-      toggleSourceVisibility
-    );
 
     return () => {
       // Remove the map.
@@ -165,9 +160,8 @@
       ir.set(createInitialIR());
       layerId.value = null;
 
-      // Destroy edit historty and the E keybinding.
+      // Destroy edit history.
       destroyHistory();
-      deregisterKeybinding();
 
       // Terminate the DuckDB database instance and the Worker thread running it.
       db.value?.db.terminate();
@@ -175,14 +169,6 @@
       db.value = null;
     };
   });
-
-  function toggleSourceVisibility() {
-    layout.update((layout) => {
-      layout.sourceVisible = !layout.sourceVisible;
-
-      return layout;
-    });
-  }
 
   function onViewDataClose() {
     layout.update((layout) => {
@@ -219,27 +205,14 @@
       {/if}
       <Toolbar {map} />
     {/if}
-    <button
-      class={[
-        'ease-cubic-out absolute right-4 bottom-12 z-10 flex items-baseline gap-2 rounded bg-slate-900 px-3 py-2 text-sm tracking-wider text-white shadow-lg transition-transform duration-400 disabled:cursor-not-allowed',
-        {
-          '-translate-y-72': $layout.dataVisible,
-          'translate-x-[-33.333333vw]': $layout.sourceVisible
-        }
-      ]}
-      onclick={toggleSourceVisibility}
-      disabled={!mapState.value}
-      data-testid="editor-toggle"
-    >
-      {$layout.sourceVisible ? 'Hide Source' : 'View Source'}
-      <span class="text-slate-400">S</span>
-    </button>
     {#if map && layerId.value && $layout.dataVisible}
       {@const layer = $ir.layers[layerId.value]}
       <DataTable
         class={[
           'ease-cubic-out absolute bottom-0 h-72 transition-all duration-400',
-          $layout.sourceVisible ? 'w-2/3' : 'w-full'
+          $layout.sourceVisible
+            ? 'w-[calc(100%-var(--source-width))]'
+            : 'w-full'
         ]}
         layerId={layerId.value}
         {map}
@@ -248,9 +221,7 @@
       />
     {/if}
   </div>
-  {#if $layout.sourceVisible}
-    <Editor />
-  {/if}
+  <Editor />
   {#if error.message}
     <div
       class="absolute bottom-12 left-4 rounded bg-slate-900 p-2 text-xs tracking-wider text-white shadow-lg"

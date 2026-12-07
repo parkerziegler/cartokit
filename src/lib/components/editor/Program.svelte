@@ -42,7 +42,7 @@
     }}
     bind:view
     testId="program-editor"
-    class="overflow-hidden border-t-transparent"
+    class="overflow-hidden border-l-transparent"
   />
   <button
     class="absolute top-2.5 z-10 h-6 w-6 translate-x-[calc(100cqw-100%-0.625rem)] rounded bg-slate-600 p-1 text-xs text-white"

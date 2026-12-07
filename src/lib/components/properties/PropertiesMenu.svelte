@@ -79,10 +79,10 @@
 <Menu
   id="properties"
   class={[
-    'ease-cubic-out absolute top-4 right-4 z-10 max-h-[calc(100%-9rem)] w-80 transition-[max-height,translate,width] duration-[200ms,400ms,200ms]',
+    'ease-cubic-out absolute top-4 right-4 z-10 max-h-[calc(100%-9rem)] w-80 overflow-auto transition-[max-height,translate,width] duration-[200ms,400ms,200ms]',
     {
       'max-h-[calc(100%-25.25rem)]': $layout.dataVisible,
-      'translate-x-[-33.333333vw]': $layout.sourceVisible
+      '-translate-x-(--source-width)': $layout.sourceVisible
     }
   ]}
 >

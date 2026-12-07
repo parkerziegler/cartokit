@@ -28,7 +28,7 @@ test.describe('basic codegen', () => {
   });
 
   test('should generate code for a single-layer map', async ({ page }) => {
-    await page.getByTestId('editor-toggle').click();
+    await page.getByTestId('source-toggle').click();
 
     await expect(page.getByTestId('program-editor')).toBeVisible();
 

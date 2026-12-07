@@ -199,7 +199,7 @@ test.describe('download-code', () => {
     page: Page
   ): Promise<Buffer> {
     // Open the Editor Panel and export the Vite project.
-    await page.getByTestId('editor-toggle').click();
+    await page.getByTestId('source-toggle').click();
     await expect(page.getByTestId('program-editor')).toBeVisible();
 
     const downloadPromise = page.waitForEvent('download');

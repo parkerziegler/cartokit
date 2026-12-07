@@ -25,7 +25,7 @@ test('workflow-6', async ({ page }) => {
   await openCartokit(page);
 
   // Click the View Source button.
-  await page.getByTestId('editor-toggle').click();
+  await page.getByTestId('source-toggle').click();
 
   // Ensure the Editor Panel is visible.
   await expect(page.getByTestId('program-editor')).toBeVisible();
