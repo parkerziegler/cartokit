@@ -25,7 +25,7 @@
 
   let innerWidth = $state(0);
   let copied = $state(false);
-  let copyTimeoutId = $state(-1);
+  let copyTimeoutId = $state<number | null>(null);
   let activeFile = $state('');
   let resizing = $state(false);
 
@@ -209,7 +209,7 @@
       bodyClass="flex flex-1 overflow-hidden p-0!"
       containerClass="flex-1 overflow-auto border-t border-slate-600"
       tablistContainerClass="border-r border-slate-600 py-1"
-      tablistClass="ml-1 flex gap-1 mask-radial-[100%_100%] mask-radial-from-75% mask-radial-at-left overflow-x-auto"
+      tablistClass="ml-1 flex gap-1 overflow-x-auto"
     >
       {#snippet tablistAction()}
         <div class="flex shrink-0 px-0.5">
@@ -248,7 +248,7 @@
           title={file.path}
           defaultOpen={i === 0}
           class={(open) => [
-            'rounded-xs px-2 py-1 text-sm transition-all',
+            'rounded-xs px-2 py-1 text-xs transition-all',
             open
               ? 'bg-slate-700 font-semibold text-white'
               : 'bg-slate-800 font-light text-slate-400'
