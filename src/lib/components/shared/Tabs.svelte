@@ -11,17 +11,23 @@
   import { setContext, type Snippet } from 'svelte';
 
   interface Props {
+    activeTab?: string;
     bodyClass?: string;
+    children: Snippet;
     containerClass?: string;
     tablistClass?: string;
-    children: Snippet;
+    tablistContainerClass?: string;
+    tablistAction?: Snippet;
   }
 
   let {
-    children,
+    activeTab = $bindable(),
     bodyClass = '',
+    children,
     containerClass = '',
-    tablistClass = 'flex gap-6 border-b border-b-slate-400 px-4'
+    tablistClass = 'flex gap-6 border-b border-b-slate-400 px-4',
+    tablistContainerClass = '',
+    tablistAction
   }: Props = $props();
   const panelId = $props.id();
 
@@ -34,12 +40,24 @@
   });
 
   setContext(TabContext, ctx);
+
+  $effect(() => {
+    activeTab = ctx.selectedTab?.id;
+  });
 </script>
 
 <div class={['flex flex-col', containerClass]}>
-  <ul role="tablist" class={['shrink-0', tablistClass]}>
-    {@render children()}
-  </ul>
+  <div
+    class={[
+      'flex shrink-0 items-center justify-between',
+      tablistContainerClass
+    ]}
+  >
+    <ul role="tablist" class={tablistClass}>
+      {@render children()}
+    </ul>
+    {@render tablistAction?.()}
+  </div>
   <div
     id={ctx.panelId}
     role="tabpanel"

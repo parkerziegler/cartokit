@@ -35,12 +35,14 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        launchOptions: { args: ['--use-gl=angle'] }
+        launchOptions: { args: ['--use-gl=angle'] },
+        permissions: ['clipboard-read', 'clipboard-write']
       }
     },
     {
       name: 'webkit',
-      use: { ...devices['Desktop Safari'] }
+      // WebKit does not recognize the 'clipboard-write' permission.
+      use: { ...devices['Desktop Safari'], permissions: ['clipboard-read'] }
     }
   ],
   /* Run your local dev server before starting the tests */

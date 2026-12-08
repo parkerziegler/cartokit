@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 
 import { waitForMapIdle } from '../utils/idle';
 import { openCartokit } from '../utils/navigate';
+import { toggleSourceViaClick } from '../utils/source-viewer';
 
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 
@@ -24,12 +25,7 @@ test('workflow-4', async ({ page }) => {
   test.slow();
 
   await openCartokit(page);
-
-  // Click the View Source button.
-  await page.getByTestId('editor-toggle').click();
-
-  // Ensure the Editor Panel is visible.
-  await expect(page.getByTestId('program-editor')).toBeVisible();
+  await toggleSourceViaClick(page);
 
   // Focus the map and trigger a 'wheel' event to zoom out.
   await page.locator('#map').click({

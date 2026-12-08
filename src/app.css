@@ -39,6 +39,16 @@
 }
 
 @layer base {
+  /* Source editor width, updated by resizing the editor panel. */
+  :root {
+    --source-width: 33.333333vw;
+  }
+
+  /* Disable transitions while resizing, so offsets track the pointer. */
+  :root[data-resizing] * {
+    transition-duration: 0s !important;
+  }
+
   /* Dialog */
   dialog {
     @apply m-auto;
@@ -105,7 +115,7 @@
   }
 
   #map.compact-x .maplibregl-ctrl-attrib.maplibregl-compact {
-    @apply translate-x-[-33.333333vw];
+    @apply -translate-x-(--source-width);
   }
 }
 

@@ -24,7 +24,7 @@ export async function openCartokit(page: Page) {
 
   // Wait for the View Source button and Add Layer button to become enabled.
   // These are proxies for the map reaching an idle state.
-  await expect(page.getByTestId('editor-toggle')).toBeEnabled({
+  await expect(page.getByTestId('source-toggle')).toBeEnabled({
     timeout: 10000
   });
   await expect(page.getByTestId('add-layer-button')).toBeEnabled({

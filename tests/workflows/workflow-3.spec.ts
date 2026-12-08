@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { waitForMapIdle } from '../utils/idle';
 import { openCartokit } from '../utils/navigate';
+import { toggleSourceViaClick } from '../utils/source-viewer';
 
 /**
  * Workflow 3. https://www.washingtonpost.com/climate-environment/interactive/2024/winter-temperature-warming-city-data-climate-change/
@@ -18,12 +19,7 @@ test('workflow-3', async ({ page }) => {
   test.setTimeout(180_000);
 
   await openCartokit(page);
-
-  // Click the View Source button.
-  await page.getByTestId('editor-toggle').click();
-
-  // Ensure the Editor Panel is visible.
-  await expect(page.getByTestId('program-editor')).toBeVisible();
+  await toggleSourceViaClick(page);
 
   // Pan and zoom the map to the Bay Area to reduce future rendering time when
   // MapLibre generates tiles on the fly.

@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 
 import { waitForMapIdle } from '../utils/idle';
 import { openCartokit } from '../utils/navigate';
+import { toggleSourceViaClick } from '../utils/source-viewer';
 
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 
@@ -23,12 +24,7 @@ test('workflow-6', async ({ page }) => {
   test.slow();
 
   await openCartokit(page);
-
-  // Click the View Source button.
-  await page.getByTestId('editor-toggle').click();
-
-  // Ensure the Editor Panel is visible.
-  await expect(page.getByTestId('program-editor')).toBeVisible();
+  await toggleSourceViaClick(page);
 
   // Open the Add Layer modal.
   await page.getByTestId('add-layer-button').click();

@@ -5,11 +5,12 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import * as url from 'node:url';
 
-import { test, expect, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import type { Map } from 'maplibre-gl';
 
 import { openCartokit } from '../utils/navigate';
+import { toggleSourceViaClick } from '../utils/source-viewer';
 
 declare global {
   interface Window {
@@ -199,8 +200,7 @@ test.describe('download-code', () => {
     page: Page
   ): Promise<Buffer> {
     // Open the Editor Panel and export the Vite project.
-    await page.getByTestId('editor-toggle').click();
-    await expect(page.getByTestId('program-editor')).toBeVisible();
+    await toggleSourceViaClick(page);
 
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export to Vite' }).click();
