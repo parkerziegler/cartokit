@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-
   import { tooltip } from '#lib/attachments/tooltip.ts';
   import CompilerOptions from '#lib/components/editor/CompilerOptions.svelte';
   import Program from '#lib/components/editor/Program.svelte';
+  import CheckIcon from '#lib/components/icons/CheckIcon.svelte';
+  import ClipboardIcon from '#lib/components/icons/ClipboardIcon.svelte';
   import ViteIcon from '#lib/components/icons/ViteIcon.svelte';
   import TabItem from '#lib/components/shared/TabItem.svelte';
   import Tabs from '#lib/components/shared/Tabs.svelte';
@@ -17,16 +17,6 @@
 
   const PROJECT_NAME = 'cartokit-project';
 
-  onMount(() => registerKeybinding('s', toggleSourceVisibility));
-
-  function toggleSourceVisibility() {
-    layout.update((layout) => {
-      layout.sourceVisible = !layout.sourceVisible;
-
-      return layout;
-    });
-  }
-
   const MIN_FRACTION = 0;
   const MAX_FRACTION = 1;
   const DEFAULT_FRACTION = 1 / 3;
@@ -34,6 +24,8 @@
   const KEYBOARD_STEP_LARGE = 0.1;
 
   let innerWidth = $state(0);
+  let copied = $state(false);
+  let activeFile = $state('');
   let resizing = $state(false);
 
   // The editor's width as a fraction of the viewport, so the panel scales
@@ -46,6 +38,32 @@
       `${fraction * 100}vw`
     );
   });
+
+  $effect(() => {
+    const deregisterS = registerKeybinding('s', toggleSourceVisibility);
+
+    let deregisterP = () => {};
+    let deregisterV = () => {};
+
+    if ($layout.sourceVisible) {
+      deregisterP = registerKeybinding('p', onCopyClick);
+      deregisterV = registerKeybinding('v', onExportClick);
+    }
+
+    return () => {
+      deregisterP();
+      deregisterS();
+      deregisterV();
+    };
+  });
+
+  function toggleSourceVisibility() {
+    layout.update((layout) => {
+      layout.sourceVisible = !layout.sourceVisible;
+
+      return layout;
+    });
+  }
 
   async function onExportClick() {
     // Lazy-load the zip module so fflate stays out of the main bundle.
@@ -60,6 +78,17 @@
       }),
       `${PROJECT_NAME}.zip`
     );
+  }
+
+  async function onCopyClick() {
+    const programText =
+      $program.find((file) => file.path.endsWith(activeFile))?.text ?? '';
+    await navigator.clipboard.writeText(programText);
+    copied = true;
+
+    setTimeout(() => {
+      copied = false;
+    }, 2000);
   }
 
   function resize(next: number) {
@@ -87,9 +116,7 @@
     delete document.documentElement.dataset.resizing;
   }
 
-  // Keyboard interaction follows the ARIA APG Window Splitter pattern. The
-  // separator sits on the editor's left edge, so moving it left widens the
-  // editor.
+  // Keyboard interaction follows the ARIA APG Window Splitter pattern.
   function onKeyDown(e: KeyboardEvent) {
     const step = e.shiftKey ? KEYBOARD_STEP_LARGE : KEYBOARD_STEP;
 
@@ -167,31 +194,55 @@
       <circle cx="2" cy="15" r="1" class="fill-slate-400"></circle>
     </svg>
   </div>
-  <div class="flex flex-1 flex-col" inert={!$layout.sourceVisible}>
+  <div
+    class="flex flex-1 flex-col overflow-hidden"
+    inert={!$layout.sourceVisible}
+  >
     <Tabs
+      bind:activeTab={activeFile}
       bodyClass="flex flex-1 overflow-hidden p-0!"
-      containerClass="flex-1 overflow-auto"
-      tablistClass="flex p-1 gap-1 mask-radial-[100%_100%] mask-radial-from-75% mask-radial-at-left overflow-x-auto"
+      containerClass="flex-1 overflow-auto border-t border-slate-600"
+      tablistContainerClass="border-r border-slate-600 py-1"
+      tablistClass="ml-1 flex gap-1 mask-radial-[100%_100%] mask-radial-from-75% mask-radial-at-left overflow-x-auto"
     >
       {#snippet tablistAction()}
-        <button
-          class="mr-2.5 h-6 w-6 rounded bg-slate-600 p-1"
-          onclick={onExportClick}
-          aria-label="Export to Vite"
-          {@attach tooltip({
-            content: 'Export to Vite',
-            placement: 'bottom'
-          })}
-        >
-          <ViteIcon />
-        </button>
+        <div class="flex shrink-0 px-0.5">
+          <button
+            class="size-7 p-1"
+            onclick={onExportClick}
+            aria-label="Export to Vite"
+            {@attach tooltip({
+              content: 'Export to Vite',
+              keybinding: 'V',
+              placement: 'bottom'
+            })}
+          >
+            <ViteIcon />
+          </button>
+          <button
+            class="size-7 p-1 text-white"
+            onclick={() => onCopyClick()}
+            aria-label="Copy Current File"
+            {@attach tooltip({
+              content: 'Copy Current File',
+              keybinding: 'P',
+              placement: 'bottom'
+            })}
+          >
+            {#if copied}
+              <CheckIcon />
+            {:else}
+              <ClipboardIcon />
+            {/if}
+          </button>
+        </div>
       {/snippet}
       {#each $program as file, i (i)}
         <TabItem
           title={file.path}
           defaultOpen={i === 0}
           class={(open) => [
-            'rounded-xs px-2 py-1 text-xs transition-all',
+            'rounded-xs px-2 py-1 text-sm transition-all',
             open
               ? 'bg-slate-700 font-semibold text-white'
               : 'bg-slate-800 font-light text-slate-400'
@@ -211,7 +262,6 @@
   .drag-handle {
     @apply cursor-col-resize;
 
-    /* Keep vertical panning available; only horizontal drags resize. */
     touch-action: pan-y;
     -webkit-user-select: none;
     user-select: none;

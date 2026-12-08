@@ -25,17 +25,16 @@
     title,
     children
   }: Props = $props();
-  const tabId = $props.id();
 
   const ctx = getContext<{
     panelId: string;
     selectedTab?: SelectedTab;
   }>(TabContext);
 
-  const open = $derived(ctx.selectedTab?.id === tabId);
+  const open = $derived(ctx.selectedTab?.id === title);
 
   function select() {
-    ctx.selectedTab = { id: tabId, snippet: children };
+    ctx.selectedTab = { id: title, snippet: children };
   }
 
   onMount(() => {
@@ -57,7 +56,7 @@
     type="button"
     onclick={select}
     role="tab"
-    id={tabId}
+    id={title}
     aria-controls={ctx.panelId}
     aria-selected={open}
   >
