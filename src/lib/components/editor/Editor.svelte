@@ -25,6 +25,7 @@
 
   let innerWidth = $state(0);
   let copied = $state(false);
+  let copyTimeoutId = $state(-1);
   let activeFile = $state('');
   let resizing = $state(false);
 
@@ -81,12 +82,16 @@
   }
 
   async function onCopyClick() {
+    if (copyTimeoutId) {
+      window.clearTimeout(copyTimeoutId);
+    }
+
     const programText =
       $program.find((file) => file.path.endsWith(activeFile))?.text ?? '';
     await navigator.clipboard.writeText(programText);
     copied = true;
 
-    setTimeout(() => {
+    copyTimeoutId = window.setTimeout(() => {
       copied = false;
     }, 2000);
   }
@@ -117,6 +122,7 @@
   }
 
   // Keyboard interaction follows the ARIA APG Window Splitter pattern.
+  // https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/
   function onKeyDown(e: KeyboardEvent) {
     const step = e.shiftKey ? KEYBOARD_STEP_LARGE : KEYBOARD_STEP;
 

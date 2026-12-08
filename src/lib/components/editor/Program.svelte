@@ -9,7 +9,7 @@
   let { doc, language }: Props = $props();
 </script>
 
-<div class="relative flex w-full flex-col overflow-hidden">
+<div class="flex w-full flex-col overflow-hidden">
   <CodeEditor
     config={{
       kind: 'readonly',

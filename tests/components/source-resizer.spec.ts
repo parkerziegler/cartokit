@@ -1,13 +1,15 @@
 import { expect, test } from '@playwright/test';
 
 import { openCartokit } from '../utils/navigate';
+import {
+  toggleSourceViaClick,
+  toggleSourceViaKeyboard
+} from '../utils/source-viewer';
 
 test.describe('source resizer', () => {
   test.beforeEach(async ({ page }) => {
     await openCartokit(page);
-
-    await page.getByTestId('source-toggle').click();
-    await expect(page.getByTestId('source-toggle')).toHaveText(/Hide Source/);
+    await toggleSourceViaClick(page);
 
     // Wait for the slide-in transition to finish. Otherwise, the resizer is
     // measured mid-flight, and hovering it scrolls <main> to reveal it.
@@ -99,8 +101,7 @@ test.describe('source resizer', () => {
   test('should not be focusable while the editor is hidden', async ({
     page
   }) => {
-    await page.getByTestId('source-toggle').click();
-    await expect(page.getByTestId('source-toggle')).toHaveText(/View Source/);
+    await toggleSourceViaKeyboard(page, false);
 
     const resizer = page.getByRole('separator', {
       name: 'Resize source viewer'

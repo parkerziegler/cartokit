@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { waitForMapIdle } from '../utils/idle';
 import { openCartokit } from '../utils/navigate';
+import { toggleSourceViaClick } from '../utils/source-viewer';
 
 test.describe('basic codegen', () => {
   test.beforeEach(async ({ page }) => {
@@ -28,9 +29,7 @@ test.describe('basic codegen', () => {
   });
 
   test('should generate code for a single-layer map', async ({ page }) => {
-    await page.getByTestId('source-toggle').click();
-
-    await expect(page.getByTestId('program-editor')).toBeVisible();
+    await toggleSourceViaClick(page);
 
     // Verify that map.addLayer is called in the generated code.
     const editor = page.getByTestId('program-editor');

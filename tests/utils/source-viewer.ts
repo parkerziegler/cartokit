@@ -1,15 +1,13 @@
 import { expect, type Page } from '@playwright/test';
 
 /**
- * Click the 'View Source' button.
+ * Click the 'View Source' button and ensure the source code is visible.
  *
  * @param page The Playwright {@link Page} instance.
  */
 export async function toggleSourceViaClick(page: Page): Promise<void> {
-  // Click the View Source button.
   await page.getByTestId('source-toggle').click();
 
-  // Ensure the Editor Panel is visible.
   await expect(page.getByTestId('program-editor')).toBeVisible();
 }
 
