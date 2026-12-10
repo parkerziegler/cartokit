@@ -30,6 +30,7 @@
 
       switch (layer.source.type) {
         case 'geojson':
+        case 'flatgeobuf':
         case 'table':
           blob = await copyTableToGeoJSON({
             db: db.value.db,

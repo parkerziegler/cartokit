@@ -29,7 +29,7 @@
     bind:this={fileInput}
     {id}
     class="sr-only"
-    accept=".geojson,.json,.parquet,.geoparquet"
+    accept=".geojson,.json,.parquet,.geoparquet,.fgb"
     tabindex="0"
     type="file"
     bind:files

@@ -65,6 +65,7 @@ export async function patchLayerDiffs(
         }
         case 'geojson':
         case 'geoparquet':
+        case 'flatgeobuf':
           source = {
             type: diff.payload.type,
             location: diff.payload.location,
@@ -170,6 +171,7 @@ export async function patchLayerDiffs(
           break;
         case 'geojson':
         case 'geoparquet':
+        case 'flatgeobuf':
         case 'table':
           inverse = {
             type: 'add-layer',

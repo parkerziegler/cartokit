@@ -9,12 +9,12 @@ import { isLayerDataRequired } from '#lib/utils/ir.ts';
  * Generate a {@link CartokitCodegenDataFile} from a layer's exported data.
  *
  * @param path The relative path of the file on disk.
- * @param data A Promise resolving to a Blob of the layer's exported data.
+ * @param data A Blob, or a Promise resolving to a Blob, of the layer's data.
  * @returns A Promise resolving to a {@link CartokitCodegenDataFile}.
  */
 async function codegenDataFile(
   path: string,
-  data: Promise<Blob>
+  data: Blob | Promise<Blob>
 ): Promise<CartokitCodegenDataFile> {
   const blob = await data;
 
@@ -59,6 +59,10 @@ export async function codegenDataFiles(
           );
         case 'geoparquet':
           return codegenDataFile(path, copyTableToGeoParquet(params));
+        case 'flatgeobuf':
+          // DuckDB-wasm can't write FlatGeobuf (GDAL COPY can't write to its
+          // virtual file system), so ship the uploaded file as-is.
+          return codegenDataFile(path, layer.source.location.file);
         case 'pmtiles':
         case 'table':
           return [];

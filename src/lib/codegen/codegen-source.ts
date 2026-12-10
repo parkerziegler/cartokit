@@ -1,13 +1,16 @@
 import { camelCase } from 'lodash-es';
 
+import { isLayerFileRegistrationRequired } from '#lib/codegen/analysis.ts';
 import { literal } from '#lib/codegen/utils.ts';
 import type { CartoKitBackendAnalysis } from '#lib/types/codegen.ts';
 import type { DuckDBTable } from '#lib/types/db.ts';
 import type { CartoKitIR, CartoKitLayer } from '#lib/types/index.ts';
 import type {
+  CartoKitFlatGeobufSource,
   CartoKitGeoJSONSource,
   CartoKitGeoParquetSource,
   CartoKitPMTilesSource,
+  CartoKitSource,
   CartoKitTableSource
 } from '#lib/types/source.ts';
 import {
@@ -17,21 +20,22 @@ import {
   generateSelectStatement,
   quoteIdentifier
 } from '#lib/utils/db.ts';
-import {
-  hasDescendantsRequiringData,
-  isLayerDataRequired
-} from '#lib/utils/ir.ts';
+import { hasDescendantsRequiringData } from '#lib/utils/ir.ts';
 
 /**
  * Get the name a source's data is read under in generated code: its URL, or the
  * name of its uploaded file.
  *
- * @param source A {@link CartoKitGeoJSONSource} or {@link CartoKitGeoParquetSource}.
+ * @param source A {@link CartoKitGeoJSONSource}, {@link CartoKitGeoParquetSource},
+ * or {@link CartoKitFlatGeobufSource}.
  * @returns The URL or file name.
  */
 function codegenSourceName({
   location
-}: CartoKitGeoJSONSource | CartoKitGeoParquetSource): string {
+}: Exclude<
+  CartoKitSource,
+  CartoKitPMTilesSource | CartoKitTableSource
+>): string {
   return location.type === 'api' ? location.url : location.file.name;
 }
 
@@ -43,15 +47,10 @@ function codegenSourceName({
  */
 export function codegenDuckDBFileRegistrations(ir: CartoKitIR): string {
   const promises = Object.values(ir.layers).flatMap((layer) => {
-    const isGeoParquetWithRequiredData =
-      layer.source.type === 'geoparquet' && isLayerDataRequired(ir, layer.id);
-    const isGeoJSONWithDescendants =
-      layer.source.type === 'geojson' &&
-      hasDescendantsRequiringData(ir, layer.id);
-
+    // Check the location type here, too, to narrow it to a file upload.
     if (
       layer.source.location.type === 'file' &&
-      (isGeoParquetWithRequiredData || isGeoJSONWithDescendants)
+      isLayerFileRegistrationRequired(ir, layer)
     ) {
       return `db.registerFileURL(
         ${literal(layer.source.location.file.name)},
@@ -189,22 +188,25 @@ function codegenGeoJSONSource({
 }
 
 /**
- * Generate a program fragment for a {@link CartoKitGeoParquetSource}.
+ * Generate a program fragment for a source DuckDB reads from a GeoParquet or
+ * FlatGeobuf file: create the layer's table from the file, then add it to the
+ * map as a GeoJSON source.
  *
  * @param params The {@link CodegenSourceParams}.
  * @param params.ir The {@link CartoKitIR}.
- * @param params.source A {@link CartoKitGeoParquetSource}.
+ * @param params.source A {@link CartoKitGeoParquetSource} or
+ * {@link CartoKitFlatGeobufSource}.
  * @param params.layerId The layer id.
  * @param params.dataIdent The identifier the layer's data is bound to in
  * generated code.
  * @returns A program fragment adding the source to the map.
  */
-function codegenGeoParquetSource({
+function codegenDuckDBFileSource({
   ir,
   source,
   layerId,
   dataIdent
-}: CodegenSourceParams<CartoKitGeoParquetSource>) {
+}: CodegenSourceParams<CartoKitGeoParquetSource | CartoKitFlatGeobufSource>) {
   return codegenDuckDBSource({
     ir,
     createStatement: formatSQL(
@@ -301,7 +303,8 @@ export function codegenSource(
         layerId: layer.id
       });
     case 'geoparquet':
-      return codegenGeoParquetSource({
+    case 'flatgeobuf':
+      return codegenDuckDBFileSource({
         ir,
         source: layer.source,
         layerId: layer.id,

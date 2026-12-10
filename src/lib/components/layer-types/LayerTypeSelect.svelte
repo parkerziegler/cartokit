@@ -28,6 +28,7 @@
     switch (entry.type) {
       case 'geojson':
       case 'geoparquet':
+      case 'flatgeobuf':
       case 'table': {
         return SIMPLE_FEATURES_GEOMETRY_TYPES_TO_LAYER_TYPES.get(
           entry.geometryType

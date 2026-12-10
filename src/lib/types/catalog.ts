@@ -2,7 +2,7 @@ import type { Geometry } from 'geojson';
 
 import type { CartoKitLayer } from '#lib/types/index.ts';
 import type { AttributeKind } from '#lib/types/attribute.ts';
-import type { VectorGeometry } from '#lib/types/source.ts';
+import type { CartoKitSource, VectorGeometry } from '#lib/types/source.ts';
 
 /**
  * Represents a per-attribute catalog entry for a quantitative attribute,
@@ -65,35 +65,20 @@ export interface CategoricalAttributeEntry {
 export type AttributeEntry =
   QuantitativeAttributeEntry | CategoricalAttributeEntry;
 
-/** Represents the base fields for a {@link CartoKitLayer} stored in DuckDB. */
-interface DuckDBCatalogEntry {
+/**
+ * Represents a catalog entry for a {@link CartoKitLayer} whose data is stored in
+ * DuckDB: a GeoJSON, GeoParquet, or FlatGeobuf source, or a layer derived from
+ * another layer's table.
+ */
+export interface DuckDBCatalogEntry {
+  /** The type of the layer's source. */
+  type: Exclude<CartoKitSource['type'], 'pmtiles'>;
   /** The geometry type of the file's primary geometry column. */
   geometryType: Geometry['type'];
   /** The number of features in the layer. */
   count: number;
   /** A dictionary mapping attribute names to entries. */
   attributes: Record<string, AttributeEntry>;
-}
-
-/** Represents a catalog entry for a {@link CartoKitLayer} backed by GeoJSON. */
-export interface GeoJSONCatalogEntry extends DuckDBCatalogEntry {
-  /** The type of the catalog entry ('geojson'). */
-  type: 'geojson';
-}
-
-/** Represents a catalog entry for a {@link CartoKitLayer} backed by GeoParquet. */
-export interface GeoParquetCatalogEntry extends DuckDBCatalogEntry {
-  /** The type of the catalog entry ('geoparquet'). */
-  type: 'geoparquet';
-}
-
-/**
- * Represents a catalog entry for a {@link CartoKitLayer} derived from another
- * layer's table.
- */
-export interface TableCatalogEntry extends DuckDBCatalogEntry {
-  /** The type of the catalog entry ('table'). */
-  type: 'table';
 }
 
 /** Represents a catalog entry for a {@link CartoKitLayer} backed by PMTiles. */
@@ -109,11 +94,7 @@ export interface PMTilesCatalogEntry {
 }
 
 /** Represents a layer entry in the catalog. */
-export type CatalogEntry =
-  | GeoJSONCatalogEntry
-  | GeoParquetCatalogEntry
-  | TableCatalogEntry
-  | PMTilesCatalogEntry;
+export type CatalogEntry = DuckDBCatalogEntry | PMTilesCatalogEntry;
 
 /** Represents a catalog mapping layerIds to layer metadata. */
 export type Catalog = Record<CartoKitLayer['id'], CatalogEntry>;

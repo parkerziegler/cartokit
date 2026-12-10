@@ -55,9 +55,12 @@
         case '.parquet':
           type = 'geoparquet';
           break;
+        case '.fgb':
+          type = 'flatgeobuf';
+          break;
         default:
           throw new Error(
-            "Invalid file extension, expected one of: '.geojson', 'geoparquet', '.json', '.parquet'"
+            "Invalid file extension, expected one of: '.geojson', '.geoparquet', '.json', '.parquet', '.fgb'"
           );
       }
 

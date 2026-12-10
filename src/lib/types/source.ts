@@ -43,6 +43,27 @@ export interface CartoKitGeoParquetSource {
   table: DuckDBTable;
 }
 
+/** Represents a FlatGeobuf data source. */
+export interface CartoKitFlatGeobufSource {
+  /** The type of the data source, 'flatgeobuf'. */
+  type: 'flatgeobuf';
+  /**
+   * The location of the source, either a remote API endpoint or a local file on
+   * disk.
+   */
+  location:
+    | {
+        type: 'api';
+        url: string;
+      }
+    | {
+        type: 'file';
+        file: File;
+      };
+  /** The {@link DuckDBTable} storing the source's data. */
+  table: DuckDBTable;
+}
+
 /**
  * Represents the possible geometry types of a vector layer.
  */
@@ -141,5 +162,6 @@ export interface CartoKitTableSource {
 export type CartoKitSource =
   | CartoKitGeoJSONSource
   | CartoKitGeoParquetSource
+  | CartoKitFlatGeobufSource
   | CartoKitPMTilesSource
   | CartoKitTableSource;

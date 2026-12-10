@@ -54,6 +54,8 @@
         return 'GeoJSON';
       case 'geoparquet':
         return 'GeoParquet';
+      case 'flatgeobuf':
+        return 'FlatGeobuf';
       case 'pmtiles':
         return 'PMTiles';
     }
