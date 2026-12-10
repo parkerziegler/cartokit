@@ -209,7 +209,7 @@
       bodyClass="flex flex-1 overflow-hidden p-0!"
       containerClass="flex-1 overflow-auto border-t border-slate-600"
       tablistContainerClass="border-r border-slate-600 py-1"
-      tablistClass="ml-1 flex gap-1 overflow-x-auto"
+      tablistClass="ml-1 flex gap-1 overflow-x-auto file-list"
     >
       {#snippet tablistAction()}
         <div class="flex shrink-0 px-0.5">
@@ -271,5 +271,47 @@
     touch-action: pan-y;
     -webkit-user-select: none;
     user-select: none;
+  }
+
+  @property --fade-start {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --fade-end {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @keyframes fade-start {
+    to {
+      --fade-start: 2rem;
+    }
+  }
+
+  @keyframes fade-end {
+    from {
+      --fade-end: 2rem;
+    }
+  }
+
+  :global(.file-list) {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--fade-start),
+      black calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation:
+      fade-start linear both,
+      fade-end linear both;
+    animation-timeline: scroll(self inline);
+    /* Each fade ramps over the first/last 2rem of scrolling. */
+    animation-range:
+      0 2rem,
+      calc(100% - 2rem) 100%;
   }
 </style>

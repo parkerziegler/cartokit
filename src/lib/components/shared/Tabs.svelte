@@ -53,7 +53,7 @@
       tablistContainerClass
     ]}
   >
-    <ul role="tablist" class={tablistClass}>
+    <ul role="tablist" class={['flex-1', tablistClass]}>
       {@render children()}
     </ul>
     {@render tablistAction?.()}
