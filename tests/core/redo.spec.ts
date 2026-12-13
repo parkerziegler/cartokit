@@ -128,7 +128,7 @@ test.describe('redo', () => {
     expect(await layerTypeSelect.inputValue()).toBe('Polygon');
 
     // Instead of redoing, perform a new action.
-    const fillColorInput = page.getByTestId('fill-color-input');
+    const fillColorInput = page.locator('#fill-color-text-input');
     const previousHex = await fillColorInput.inputValue();
     await fillColorInput.press('ControlOrMeta+A');
     await fillColorInput.press('Backspace');

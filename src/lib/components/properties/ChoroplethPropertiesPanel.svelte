@@ -1,10 +1,12 @@
 <script lang="ts">
-  import ColorControls from '#lib/components/color/ColorControls.svelte';
-  import OpacityInput from '#lib/components/color/OpacityInput.svelte';
-  import StrokeModifier from '#lib/components/color/StrokeModifier.svelte';
-  import StrokePicker from '#lib/components/color/StrokePicker.svelte';
+  import ChannelModifier from '#lib/components/color/ChannelModifier.svelte';
+  import CategoricalColorControl from '#lib/components/color/CategoricalColorControl.svelte';
+  import ConstantColorControl from '#lib/components/color/ConstantColorControl.svelte';
+  import VisualizationTypeSelect from '#lib/components/scale/VisualizationTypeSelect.svelte';
   import MenuItem from '#lib/components/shared/MenuItem.svelte';
+  import StrokeWidth from '#lib/components/size/StrokeWidth.svelte';
   import type { CartoKitChoroplethLayer } from '#lib/types/index.ts';
+  import RangeColorControl from '../color/RangeColorControl.svelte';
 
   interface Props {
     layer: CartoKitChoroplethLayer;
@@ -14,22 +16,35 @@
 </script>
 
 <MenuItem title="Fill">
-  <ColorControls
+  <VisualizationTypeSelect
     layerId={layer.id}
-    layerType="Choropleth"
-    fill={layer.style.fill}
+    layerType={layer.type}
+    visualizationType={layer.style.fill.type}
   />
+  {#if layer.style.fill.type === 'Quantitative'}
+    <RangeColorControl layerId={layer.id} fill={layer.style.fill} />
+  {:else}
+    <CategoricalColorControl layerId={layer.id} fill={layer.style.fill} />
+  {/if}
 </MenuItem>
 <MenuItem title="Stroke">
   {#if layer.style.stroke.visible}
-    <StrokePicker layerId={layer.id} stroke={layer.style.stroke} />
-    <OpacityInput
-      layerId={layer.id}
-      channel="stroke"
-      style={layer.style.stroke}
-    />
+    <div class="flex items-end gap-2">
+      <ConstantColorControl
+        channel="stroke"
+        color={layer.style.stroke.color}
+        layerId={layer.id}
+        layerType={layer.type}
+        opacity={layer.style.stroke.opacity}
+      />
+      <StrokeWidth layerId={layer.id} width={layer.style.stroke.width} />
+    </div>
   {/if}
   {#snippet action()}
-    <StrokeModifier layerId={layer.id} stroke={layer.style.stroke} />
+    <ChannelModifier
+      channel="stroke"
+      layerId={layer.id}
+      visible={layer.style.stroke.visible}
+    />
   {/snippet}
 </MenuItem>

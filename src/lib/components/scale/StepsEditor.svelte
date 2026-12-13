@@ -23,50 +23,43 @@
     materializeColorScheme(scale.scheme.id, scale.scheme.direction, scale.steps)
   );
 
-  function onThresholdChange(i: number) {
-    return async function handleThresholdChange(value: number) {
-      const diff: CartoKitDiff = {
-        type: 'fill-step-value',
-        layerId,
-        payload: {
-          step: i,
-          value
-        }
-      };
-
-      await applyDiff(diff);
+  async function onThresholdChange(step: number, value: number) {
+    const diff: CartoKitDiff = {
+      type: 'fill-step-value',
+      layerId,
+      payload: {
+        step,
+        value
+      }
     };
+
+    await applyDiff(diff);
   }
 </script>
 
-<div data-testid="breaks-editor" class="font-mono text-xs">
+<div data-testid="breaks-editor" class="flex flex-col gap-2 px-4 pb-4 text-xs">
   {#each [min, ...scale.thresholds] as threshold, i (threshold)}
     <div
-      class="grid grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)] gap-x-1 gap-y-2 border-b border-slate-600 last:border-b-0"
+      class="ck-field grid grid-cols-[1rem_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 tabular-nums"
     >
-      <div class="self-center justify-self-center">
-        <span
-          class="inline-block h-4 w-4 rounded-xs"
-          style="background-color: {colors[i]};"
-        ></span>
-      </div>
+      <span class="h-4 w-4 rounded-sm" style="background-color: {colors[i]};"
+      ></span>
       <NumberInput
         {min}
         {max}
         value={scale.thresholds[i - 1] ?? min}
         step={0.01}
-        class="self-center hover:border-transparent"
         disabled={i === 0}
-        onchange={onThresholdChange(i - 1)}
+        onchange={(value) => onThresholdChange(i - 1, value)}
       />
+      <span class="text-slate-400">–</span>
       <NumberInput
         {min}
         {max}
         value={scale.thresholds[i] ?? max}
         step={0.01}
-        class="self-center hover:border-transparent"
         disabled={i === scale.thresholds.length}
-        onchange={onThresholdChange(i)}
+        onchange={(value) => onThresholdChange(i, value)}
       />
     </div>
   {/each}

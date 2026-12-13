@@ -2,10 +2,12 @@
   import { tooltip } from '#lib/attachments/tooltip.ts';
   import { onClickOutside } from '#lib/attachments/on-click-outside.ts';
   import { focus } from '#lib/actions/focus.svelte.ts';
-  import ColorPalette from '#lib/components/channel/shared/ColorPalette.svelte';
+  import ColorPalette from '#lib/components/color/ColorPalette.svelte';
   import ReverseIcon from '#lib/components/icons/ReverseIcon.svelte';
   import FieldLabel from '#lib/components/shared/FieldLabel.svelte';
+  import OpacityInput from '#lib/components/shared/OpacityInput.svelte';
   import Portal from '#lib/components/shared/Portal.svelte';
+  import Separator from '#lib/components/shared/Separator.svelte';
   import { applyDiff, type CartoKitDiff } from '#lib/core/diff/index.ts';
   import type {
     CategoricalColorScale,
@@ -24,12 +26,19 @@
 
   interface Props {
     layerId: string;
+    onOpacityChange: (opacity: number) => void;
+    opacity: number;
     scale:
       | Exclude<QuantitativeColorScale, ContinuousColorScale>
       | CategoricalColorScale;
   }
 
-  let { layerId, scale }: Props = $props();
+  let {
+    layerId,
+    onOpacityChange,
+    opacity = $bindable(),
+    scale
+  }: Props = $props();
 
   let showOptions = $state(false);
   let offsetHeight = $state(0);
@@ -43,7 +52,7 @@
       : QUANTITATIVE_COLOR_SCHEMES
   );
 
-  let trigger: HTMLDivElement;
+  let trigger: HTMLButtonElement;
   const target = document.getElementById('map') ?? document.body;
 
   function onClickCurrentScheme() {
@@ -88,19 +97,17 @@
   }
 </script>
 
-<div class="flex items-center gap-2">
+<div class="flex flex-col gap-2">
   <FieldLabel fieldId="color-scheme">Scheme</FieldLabel>
-  <div
-    id="color-scheme"
-    class="flex grow items-center border border-transparent p-2 focus-within:border-slate-600 hover:border-slate-600"
-    bind:this={trigger}
-    bind:offsetHeight
-    bind:offsetWidth
-  >
+  <div class="ck-field flex gap-2">
     <button
-      onclick={onClickCurrentScheme}
-      class="flex-1"
       {@attach onClickOutside({ callback: onClickOutsideCurrentScheme })}
+      class="flex-1"
+      id="color-scheme"
+      bind:offsetHeight
+      bind:offsetWidth
+      onclick={onClickCurrentScheme}
+      bind:this={trigger}
     >
       <ColorPalette
         scheme={scale.scheme.id}
@@ -108,13 +115,23 @@
         count={scale.type === 'Categorical' ? undefined : scale.steps}
       />
     </button>
+    <button
+      onclick={onSchemeReverse}
+      data-testid="color-scheme-reverse-button"
+      {@attach tooltip({ content: 'Reverse Scheme' })}><ReverseIcon /></button
+    >
+    <Separator class="-my-1.5" />
+    <OpacityInput
+      id="fill-opacity-input"
+      onchange={onOpacityChange}
+      bind:opacity
+    />
     {#if showOptions}
       <Portal
         {target}
         class="absolute z-10"
-        style="top: {offsetHeight +
-          y +
-          4}px; left: {x}px; width: {offsetWidth}px;"
+        style="top: {offsetHeight + y + 4}px; left: {x -
+          8}px; width: {offsetWidth + 16}px;"
       >
         <ul
           class="flex max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg"
@@ -138,11 +155,4 @@
       </Portal>
     {/if}
   </div>
-  <button
-    onclick={onSchemeReverse}
-    data-testid="color-scheme-reverse-button"
-    {@attach tooltip({
-      content: 'Reverse Scheme'
-    })}><ReverseIcon /></button
-  >
 </div>

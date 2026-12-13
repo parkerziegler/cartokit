@@ -36,23 +36,6 @@ export async function patchHeatmapDiffs(
 
       break;
     }
-    case 'heatmap-radius': {
-      const layer = ir.layers[diff.layerId] as CartoKitHeatmapLayer;
-
-      // Derive the inverse diff prior to applying the patch.
-      inverse = {
-        type: 'heatmap-radius',
-        layerId: diff.layerId,
-        payload: {
-          radius: layer.style.heatmap.radius
-        }
-      };
-
-      // Apply the patch.
-      layer.style.heatmap.radius = diff.payload.radius;
-
-      break;
-    }
     case 'heatmap-ramp': {
       const layer = ir.layers[diff.layerId] as CartoKitHeatmapLayer;
 

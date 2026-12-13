@@ -111,7 +111,7 @@ test('workflow-3', async ({ page }) => {
   }
 
   // Set the layer's Color Scheme to RdYlBu.
-  await page.locator('#color-scheme').getByRole('button').click();
+  await page.locator('#color-scheme').click();
   await page.locator('li:nth-child(25)').getByRole('button').click();
 
   // Reverse the layer's Color Scheme.

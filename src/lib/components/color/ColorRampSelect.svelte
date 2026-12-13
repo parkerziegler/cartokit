@@ -2,27 +2,37 @@
   import { focus } from '#lib/actions/focus.svelte.ts';
   import { onClickOutside } from '#lib/attachments/on-click-outside.ts';
   import { tooltip } from '#lib/attachments/tooltip.ts';
-  import ColorRamp from '#lib/components/channel/shared/ColorRamp.svelte';
+  import ColorRamp from '#lib/components/color/ColorRamp.svelte';
   import ReverseIcon from '#lib/components/icons/ReverseIcon.svelte';
   import FieldLabel from '#lib/components/shared/FieldLabel.svelte';
   import Portal from '#lib/components/shared/Portal.svelte';
+  import Separator from '#lib/components/shared/Separator.svelte';
   import { applyDiff, type CartoKitDiff } from '#lib/core/diff/index.ts';
   import type {
     QuantitativeColorRamp,
     RampDirection
   } from '#lib/types/color.ts';
   import { QUANTITATIVE_COLOR_RAMPS } from '#lib/utils/color/ramp.ts';
+  import OpacityInput from '../shared/OpacityInput.svelte';
 
   interface Props {
-    layerId: string;
     channel: 'heatmap-color' | 'fill-color';
+    layerId: string;
+    onOpacityChange: (opacity: number) => void;
+    opacity: number;
     ramp: { id: QuantitativeColorRamp; direction: RampDirection };
   }
 
-  let { layerId, channel, ramp }: Props = $props();
+  let {
+    channel,
+    layerId,
+    onOpacityChange,
+    opacity = $bindable(),
+    ramp
+  }: Props = $props();
 
   const target = document.getElementById('map') ?? document.body;
-  let trigger: HTMLDivElement;
+  let trigger: HTMLButtonElement;
 
   let offsetHeight = $state(0);
   let offsetWidth = $state(0);
@@ -71,29 +81,37 @@
   }
 </script>
 
-<div class="flex items-center gap-2">
+<div class="flex flex-col gap-2">
   <FieldLabel fieldId="{channel}-ramp">Ramp</FieldLabel>
-  <div
-    id="{channel}-ramp"
-    class="flex grow items-center"
-    bind:this={trigger}
-    bind:offsetHeight
-    bind:offsetWidth
-  >
+  <div class="ck-field flex gap-2">
     <button
-      onclick={onClickCurrentRamp}
-      class="flex-1 border border-transparent p-2 focus-within:border-slate-600 hover:border-slate-600"
       {@attach onClickOutside({ callback: onClickOutsideCurrentRamp })}
+      class="flex-1"
+      id="{channel}-ramp"
+      bind:offsetHeight
+      bind:offsetWidth
+      onclick={onClickCurrentRamp}
+      bind:this={trigger}
     >
       <ColorRamp ramp={ramp.id} direction={ramp.direction} />
     </button>
+    <button
+      onclick={onRampReverse}
+      data-testid="{channel}-ramp-reverse-button"
+      {@attach tooltip({ content: 'Reverse Ramp' })}><ReverseIcon /></button
+    >
+    <Separator class="-my-1.5" />
+    <OpacityInput
+      id="{channel}-opacity"
+      onchange={onOpacityChange}
+      bind:opacity
+    />
     {#if showOptions}
       <Portal
         {target}
         class="absolute z-10"
-        style="top: {offsetHeight +
-          y +
-          4}px; left: {x}px; width: {offsetWidth}px;"
+        style="top: {offsetHeight + y + 4}px; left: {x -
+          8}px; width: {offsetWidth + 16}px;"
       >
         <ul
           class="flex max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg"
@@ -113,9 +131,4 @@
       </Portal>
     {/if}
   </div>
-  <button
-    onclick={onRampReverse}
-    data-testid="{channel}-ramp-reverse-button"
-    {@attach tooltip({ content: 'Reverse Ramp' })}><ReverseIcon /></button
-  >
 </div>

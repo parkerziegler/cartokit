@@ -67,7 +67,7 @@ const LAYER_TYPES_TO_DIFFS: Record<LayerType, string[]> = {
   Heatmap: [
     'heatmap-ramp',
     'heatmap-ramp-direction',
-    'heatmap-radius',
+    'size',
     'heatmap-opacity',
     'heatmap-weight-type',
     'heatmap-weight-attribute',
@@ -733,12 +733,6 @@ const HeatmapOpacityDiff = z.object({
   payload: z.object({ opacity: z.number().min(0).max(1) })
 });
 
-const HeatmapRadiusDiff = z.object({
-  type: z.literal('heatmap-radius'),
-  layerId: z.string(),
-  payload: z.object({ radius: z.number().min(0) })
-});
-
 const HeatmapRampDiff = z.object({
   type: z.literal('heatmap-ramp'),
   layerId: z.string(),
@@ -978,7 +972,6 @@ const DiffSchema = z.object({
       MinSizeDiff,
       MaxSizeDiff,
       HeatmapOpacityDiff,
-      HeatmapRadiusDiff,
       HeatmapRampDiff,
       HeatmapRampDirectionDiff,
       HeatmapWeightTypeDiff,

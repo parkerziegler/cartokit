@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ColorRamp from '#lib/components/channel/shared/ColorRamp.svelte';
+  import ColorRamp from '#lib/components/color/ColorRamp.svelte';
   import { catalog } from '#lib/state/catalog.svelte.ts';
   import type {
     ConstantStroke,

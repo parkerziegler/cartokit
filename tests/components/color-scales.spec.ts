@@ -172,7 +172,7 @@ test.describe('color scales', () => {
 
   test('supports changing the color scheme', async ({ page }) => {
     // Switch the color scheme to BrBG (li:nth-child(19)).
-    await page.locator('#color-scheme').getByRole('button').click();
+    await page.locator('#color-scheme').click();
     await page.locator('li:nth-child(19)').getByRole('button').click();
 
     // Assert a particular color for the first rectangle in the Legend.
@@ -183,7 +183,7 @@ test.describe('color scales', () => {
     await expect(firstRect).toHaveAttribute('fill', d3.schemeBrBG[5][0]);
 
     // Switch the color scheme to Spectral (li:nth-child(27)).
-    await page.locator('#color-scheme').getByRole('button').click();
+    await page.locator('#color-scheme').click();
     await page.locator('li:nth-child(27)').getByRole('button').click();
 
     // Assert a particular color for the first rectangle in the Legend.

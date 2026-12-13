@@ -18,9 +18,11 @@ export async function reconSizeDiffs(
 
   switch (diff.type) {
     case 'size': {
+      const layer = targetIR.layers[diff.layerId];
+
       map.value!.setPaintProperty(
         diff.layerId,
-        'circle-radius',
+        layer.type === 'Heatmap' ? 'heatmap-radius' : 'circle-radius',
         diff.payload.size
       );
       break;

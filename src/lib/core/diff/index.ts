@@ -188,13 +188,6 @@ interface HeatmapOpacityDiff extends LayerDiff {
   };
 }
 
-interface HeatmapRadiusDiff extends LayerDiff {
-  type: 'heatmap-radius';
-  payload: {
-    radius: number;
-  };
-}
-
 interface HeatmapRampDiff extends LayerDiff {
   type: 'heatmap-ramp';
   payload: {
@@ -392,7 +385,6 @@ export type CartoKitDiff =
   | MinSizeDiff
   | MaxSizeDiff
   | HeatmapOpacityDiff
-  | HeatmapRadiusDiff
   | HeatmapRampDiff
   | HeatmapRampDirectionDiff
   | HeatmapWeightTypeDiff

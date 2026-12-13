@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { slide } from 'svelte/transition';
+
+  import { tooltip } from '#lib/attachments/tooltip.ts';
   import MoreIcon from '#lib/components/icons/MoreIcon.svelte';
   import StepsEditor from '#lib/components/scale/StepsEditor.svelte';
   import Dialog from '#lib/components/shared/Dialog.svelte';
@@ -58,32 +61,38 @@
   }
 </script>
 
-<div class="flex items-center gap-2">
-  <Select
-    {options}
-    selected={scale.type}
-    title="Method"
-    id="fill-classification-method-select"
-    onchange={onClassificationMethodChange}
-  />
-  {#if scale.type === 'Manual'}
-    <button onclick={showBreaksEditor}>
-      <MoreIcon />
-    </button>
-    <Portal
-      class={[
-        'ease-cubic-out fixed top-64 right-150 transition-transform duration-400',
-        {
-          '-translate-x-(--source-width)': $layout.sourceVisible
-        }
-      ]}
-    >
-      <Dialog bind:showDialog={displayBreaksEditor} class="w-64">
-        {#snippet header()}
-          <p class="font-sans text-sm font-medium tracking-wider">Set steps</p>
-        {/snippet}
-        <StepsEditor {layerId} {attribute} {scale} />
-      </Dialog>
-    </Portal>
-  {/if}
-</div>
+{#snippet adjustBreaks()}
+  <button
+    {@attach tooltip({ content: 'Adjust Breaks' })}
+    onclick={showBreaksEditor}
+    transition:slide|global={{ axis: 'x' }}
+  >
+    <MoreIcon />
+  </button>
+{/snippet}
+
+<Select
+  action={scale.type === 'Manual' ? adjustBreaks : undefined}
+  id="fill-classification-method-select"
+  onchange={onClassificationMethodChange}
+  {options}
+  selected={scale.type}
+  title="Method"
+/>
+{#if scale.type === 'Manual'}
+  <Portal
+    class={[
+      'ease-cubic-out fixed top-80 right-148 transition-transform duration-400',
+      {
+        '-translate-x-(--source-width)': $layout.sourceVisible
+      }
+    ]}
+  >
+    <Dialog bind:showDialog={displayBreaksEditor} class="w-70">
+      {#snippet header()}
+        <p class="font-sans text-sm font-medium tracking-wider">Set steps</p>
+      {/snippet}
+      <StepsEditor {layerId} {attribute} {scale} />
+    </Dialog>
+  </Portal>
+{/if}

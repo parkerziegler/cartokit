@@ -1,6 +1,7 @@
 import type { CartoKitDiff } from '#lib/core/diff/index.ts';
 import type { PatchFnParams, PatchFnResult } from '#lib/core/patch/index.ts';
 import type {
+  CartoKitHeatmapLayer,
   CartoKitPointLayer,
   CartoKitProportionalSymbolLayer
 } from '#lib/types/index.ts';
@@ -22,19 +23,41 @@ export async function patchSizeDiffs(
 
   switch (diff.type) {
     case 'size': {
-      const layer = ir.layers[diff.layerId] as CartoKitPointLayer;
+      const layer = ir.layers[diff.layerId] as
+        CartoKitPointLayer | CartoKitHeatmapLayer;
 
-      // Derive the inverse diff prior to applying the patch.
-      inverse = {
-        type: 'size',
-        layerId: diff.layerId,
-        payload: {
-          size: layer.style.size
+      switch (layer.type) {
+        case 'Point': {
+          // Derive the inverse diff prior to applying the patch.
+          inverse = {
+            type: 'size',
+            layerId: diff.layerId,
+            payload: {
+              size: layer.style.size
+            }
+          };
+
+          // Apply the patch.
+          layer.style.size = diff.payload.size;
+
+          break;
         }
-      };
+        case 'Heatmap': {
+          // Derive the inverse diff prior to applying the patch.
+          inverse = {
+            type: 'size',
+            layerId: diff.layerId,
+            payload: {
+              size: layer.style.heatmap.radius
+            }
+          };
 
-      // Apply the patch.
-      layer.style.size = diff.payload.size;
+          // Apply the patch.
+          layer.style.heatmap.radius = diff.payload.size;
+
+          break;
+        }
+      }
 
       break;
     }

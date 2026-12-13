@@ -2,25 +2,27 @@
   import { validateRange } from '#lib/utils/validators/range.ts';
 
   interface Props {
-    value: number;
-    onchange: (value: number) => void;
+    class?: string;
+    disabled?: boolean;
     id?: string;
     min?: number;
     max?: number;
+    onchange: (value: number) => void;
     step?: number;
-    disabled?: boolean;
-    class?: string;
+    size?: number;
+    value: number;
   }
 
   let {
-    value,
-    onchange,
+    class: className = '',
+    disabled = false,
     id,
     min = -Infinity,
     max = Infinity,
+    onchange,
     step = 1,
-    disabled = false,
-    class: className = ''
+    size,
+    value
   }: Props = $props();
 
   function onChange(
@@ -59,15 +61,8 @@
   onkeydown={onKeyDown}
   onchange={onChange}
   class={[
-    'border border-transparent bg-inherit p-2 hover:border-slate-600 focus:border-slate-600',
+    'field-sizing-content min-w-2 truncate text-right disabled:text-slate-400',
     className
   ]}
+  {size}
 />
-
-<style lang="postcss">
-  @reference 'tailwindcss';
-
-  input:disabled {
-    @apply text-slate-400;
-  }
-</style>

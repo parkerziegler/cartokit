@@ -298,7 +298,7 @@ test.describe('download-code', () => {
       .locator('#fill-attribute-select')
       .selectOption('years_2080_2099');
 
-    await page.locator('#color-scheme').getByRole('button').click();
+    await page.locator('#color-scheme').click();
     await page.locator('li:nth-child(20)').getByRole('button').click();
     await page.getByTestId('color-scheme-reverse-button').click();
 
@@ -351,8 +351,8 @@ test.describe('download-code', () => {
     await page.locator('#size-attribute-select').selectOption('mag');
 
     for (const [id, size] of [
-      ['min', 2],
-      ['max', 16]
+      ['min-radius', 2],
+      ['max-radius', 16]
     ] as const) {
       const input = page.locator(`#${id}`);
 
