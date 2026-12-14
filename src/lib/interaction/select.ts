@@ -159,16 +159,17 @@ function addSelectListeners(
         featureId = id;
       }
 
+      const canonicalLayerId = getCanonicalLayerId(lyrId);
       feature.value = {
         id,
         type,
         properties,
         geometry,
-        layerId: lyrId,
+        layerId: canonicalLayerId,
         sourceId,
         sourceLayerId
       };
-      layerId.value = getCanonicalLayerId(lyrId);
+      layerId.value = canonicalLayerId;
     }
   }
 
