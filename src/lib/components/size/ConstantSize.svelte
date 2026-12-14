@@ -1,15 +1,17 @@
 <script lang="ts">
+  import CirclesIcon from '#lib/components/icons/CirclesIcon.svelte';
   import NumberInput from '#lib/components/shared/NumberInput.svelte';
   import RangeInput from '#lib/components/shared/RangeInput.svelte';
   import Separator from '#lib/components/shared/Separator.svelte';
   import { applyDiff, type CartoKitDiff } from '#lib/core/diff/index.ts';
 
   interface Props {
+    label: string;
     layerId: string;
     size: number;
   }
 
-  let { layerId, size }: Props = $props();
+  let { label, layerId, size }: Props = $props();
 
   async function onSizeChange(value: number) {
     const diff: CartoKitDiff = {
@@ -25,7 +27,23 @@
 </script>
 
 <div class="ck-field flex gap-2">
-  <NumberInput min={1} onchange={onSizeChange} value={size} />
+  <div class="flex gap-1">
+    <div class="text-slate-400">
+      <CirclesIcon />
+    </div>
+    <NumberInput
+      aria-label={label}
+      min={1}
+      onchange={onSizeChange}
+      value={size}
+    />
+  </div>
   <Separator class="-my-1.5 ml-auto" />
-  <RangeInput max={Infinity} min={1} onchange={onSizeChange} value={size} />
+  <RangeInput
+    aria-label={label}
+    max={250}
+    min={1}
+    onchange={onSizeChange}
+    value={size}
+  />
 </div>

@@ -173,6 +173,7 @@
             ? 'rounded-sm rounded-b-none'
             : 'rounded-none'
         ]}
+        aria-label="Prompt"
         placeholder="Prompt the model to update the map..."
         bind:value={chat.prompt}
         bind:this={textarea}
@@ -182,6 +183,7 @@
         <Select
           class="flex items-center justify-center rounded-xs p-1! font-mono text-xs text-white hover:border-transparent hover:bg-slate-800 focus:border-transparent"
           id="chat-model"
+          aria-label="Model"
           selected={chat.model}
           options={MODELS}
           onchange={onModelChange}
@@ -189,6 +191,7 @@
         <button
           class="flex h-5.5 w-5.5 items-center justify-center rounded-xs border border-white bg-slate-400 text-white transition-colors disabled:border-transparent disabled:bg-slate-900 disabled:text-slate-400"
           disabled={requestInFlight || !chat.prompt.length}
+          aria-label="Send Message"
         >
           <ArrowUpIcon />
         </button>

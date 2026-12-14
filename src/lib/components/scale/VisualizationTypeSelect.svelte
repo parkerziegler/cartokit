@@ -63,7 +63,7 @@
 </script>
 
 <Select
-  containerClass="flex-1"
+  containerClass="flex-1 flex-row items-center [&_div]:flex-1"
   title="Style by"
   {options}
   selected={visualizationType}

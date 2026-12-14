@@ -4,6 +4,7 @@
   viewBox="0 0 559 171"
   fill="none"
   xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
 >
   <g clip-path="url(#clip0_43_601)">
     <g filter="url(#filter0_i_43_601)">

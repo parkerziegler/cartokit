@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { increment } from '#lib/utils/number.ts';
   import { validateRange } from '#lib/utils/validators/range.ts';
 
   interface Props {
+    'aria-label'?: string;
     class?: string;
     disabled?: boolean;
     id?: string;
@@ -14,6 +16,7 @@
   }
 
   let {
+    'aria-label': ariaLabel,
     class: className = '',
     disabled = false,
     id,
@@ -39,12 +42,12 @@
   ) {
     if (event.key === 'ArrowUp') {
       const input = parseFloat(event.currentTarget.value);
-      value = validateRange(input + step, min, max);
+      value = validateRange(increment(input, step), min, max);
 
       onchange(value);
     } else if (event.key === 'ArrowDown') {
       const input = parseFloat(event.currentTarget.value);
-      value = validateRange(input - step, min, max);
+      value = validateRange(increment(input, -step), min, max);
 
       onchange(value);
     }
@@ -58,6 +61,7 @@
   bind:value
   {id}
   {disabled}
+  aria-label={ariaLabel}
   onkeydown={onKeyDown}
   onchange={onChange}
   class={[

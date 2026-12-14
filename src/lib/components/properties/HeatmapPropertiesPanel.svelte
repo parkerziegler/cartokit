@@ -24,7 +24,11 @@
 </script>
 
 <MenuItem title="Radius">
-  <ConstantSize layerId={layer.id} size={layer.style.heatmap.radius} />
+  <ConstantSize
+    label="Radius"
+    layerId={layer.id}
+    size={layer.style.heatmap.radius}
+  />
 </MenuItem>
 <MenuItem title="Fill">
   <ColorRampSelect

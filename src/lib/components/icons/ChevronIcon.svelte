@@ -16,6 +16,7 @@
   style="color: currentcolor;"
   transform="rotate({rotate})"
   class="transition-transform"
+  aria-hidden="true"
   ><path
     fill-rule="evenodd"
     clip-rule="evenodd"

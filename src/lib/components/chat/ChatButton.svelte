@@ -41,6 +41,7 @@
     }
   ]}
   {@attach onClickOutside({ callback: onClickOutsideChat })}
+  aria-label="Chat"
   {@attach tooltip({ content: 'Chat', keybinding: 'C' })}
 >
   <ChatIcon />

@@ -8,6 +8,7 @@
   stroke-width="2"
   stroke-linecap="round"
   stroke-linejoin="round"
+  aria-hidden="true"
 >
   <path d="M19 9.5H5" />
   <path d="M5 9.5L12 2.5" />

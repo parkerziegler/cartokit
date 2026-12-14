@@ -92,6 +92,7 @@
       <button
         onclick={onPropertiesMenuClose}
         data-testid="close-properties-menu-button"
+        aria-label="Close"
       >
         <CloseIcon />
       </button>

@@ -47,6 +47,7 @@
       <NumberInput
         {min}
         {max}
+        aria-label="Step {i + 1} Min"
         value={scale.thresholds[i - 1] ?? min}
         step={0.01}
         disabled={i === 0}
@@ -56,6 +57,7 @@
       <NumberInput
         {min}
         {max}
+        aria-label="Step {i + 1} Max"
         value={scale.thresholds[i] ?? max}
         step={0.01}
         disabled={i === scale.thresholds.length}

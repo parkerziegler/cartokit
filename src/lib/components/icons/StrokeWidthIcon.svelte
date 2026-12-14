@@ -6,6 +6,7 @@
   fill="none"
   stroke="currentColor"
   stroke-width="1"
+  aria-hidden="true"
 >
   <line x1="3.5" y1="4" x2="20.5" y2="4"></line>
   <rect x="4" y="8" width="16" height="3"></rect>

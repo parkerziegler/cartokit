@@ -65,6 +65,7 @@
   <button
     {@attach tooltip({ content: 'Adjust Breaks' })}
     onclick={showBreaksEditor}
+    aria-label="Adjust Breaks"
     transition:slide|global={{ axis: 'x' }}
   >
     <MoreIcon />

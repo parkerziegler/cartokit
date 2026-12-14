@@ -19,6 +19,7 @@
     type QuantitativeColorScheme,
     type SchemeDirection
   } from '#lib/types/color.ts';
+  import { getColorSchemeLabel } from '#lib/utils/color/label.ts';
   import {
     CATEGORICAL_COLOR_SCHEMES,
     QUANTITATIVE_COLOR_SCHEMES
@@ -118,11 +119,13 @@
     <button
       onclick={onSchemeReverse}
       data-testid="color-scheme-reverse-button"
+      aria-label="Reverse Scheme"
       {@attach tooltip({ content: 'Reverse Scheme' })}><ReverseIcon /></button
     >
     <Separator class="-my-1.5" />
     <OpacityInput
       id="fill-opacity-input"
+      aria-label="Fill Opacity"
       onchange={onOpacityChange}
       bind:opacity
     />
@@ -141,6 +144,7 @@
               <button
                 onclick={() => onClickScheme(scheme)}
                 use:focus={() => scheme === scale.scheme.id}
+                aria-label={getColorSchemeLabel(scheme)}
                 class="flex-1 p-2 hover:bg-slate-700"
               >
                 <ColorPalette

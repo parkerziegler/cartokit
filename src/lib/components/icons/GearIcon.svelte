@@ -5,6 +5,7 @@
   width="16"
   style="color: currentcolor;"
   stroke-width="1"
+  aria-hidden="true"
   ><path
     fill-rule="evenodd"
     clip-rule="evenodd"

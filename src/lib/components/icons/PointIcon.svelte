@@ -3,6 +3,7 @@
   width="24"
   height="24"
   viewBox="0 0 24 24"
+  aria-hidden="true"
 >
   <circle cx="3" cy="3" r="1" fill="currentColor" />
   <circle cx="10" cy="10" r="1" fill="currentColor" />

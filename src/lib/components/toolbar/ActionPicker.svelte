@@ -159,6 +159,7 @@
   ]}
   {@attach onClickOutside({ callback: onClickOutsideActionPicker })}
   data-testid="action-picker-button"
+  aria-label="cartokit Menu"
 >
   <CartokitIcon />
   <ChevronIcon />

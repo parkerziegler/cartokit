@@ -28,6 +28,13 @@
 
   let { layer }: Props = $props();
 
+  let visibilityLabel = $derived(
+    layer.layout.visible ? 'Hide Layer' : 'Show Layer'
+  );
+  let tooltipLabel = $derived(
+    layer.layout.tooltip.visible ? 'Hide Layer Tooltip' : 'Show Layer Tooltip'
+  );
+
   let editingDisplayName = $state(false);
   // In this instance, we just want to capture the initial value of the display name.
   // svelte-ignore state_referenced_locally
@@ -148,6 +155,7 @@
     role="button"
     tabindex="0"
     data-testid="layer-entry"
+    aria-label="{layer.displayName} ({layer.type})"
   >
     <div class="flex items-center">
       <span class="shrink-0">
@@ -174,6 +182,7 @@
           class="mx-2 w-40 truncate font-sans text-sm font-medium tracking-wider"
           onclickoutside={onDisplayNameInputClickOutside}
           selectTextOnRender={true}
+          aria-label="Layer Name"
         />
       {:else}
         <span
@@ -187,9 +196,8 @@
     </div>
     <div class="flex items-center gap-1">
       <button
-        {@attach tooltip({
-          content: layer.layout.visible ? 'Hide Layer' : 'Show Layer'
-        })}
+        {@attach tooltip({ content: visibilityLabel })}
+        aria-label={visibilityLabel}
         onclick={toggleLayerVisibility}
         class="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-slate-500 focus:bg-slate-500"
       >
@@ -200,11 +208,8 @@
         {/if}
       </button>
       <button
-        {@attach tooltip({
-          content: layer.layout.tooltip.visible
-            ? 'Hide Layer Tooltip'
-            : 'Show Layer Tooltip'
-        })}
+        {@attach tooltip({ content: tooltipLabel })}
+        aria-label={tooltipLabel}
         onclick={toggleLayerTooltip}
         class="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-slate-500 focus:bg-slate-500"
       >

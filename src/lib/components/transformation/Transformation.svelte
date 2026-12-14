@@ -241,6 +241,7 @@
       <button
         {@attach tooltip({ content: 'Adjust Parameters' })}
         onclick={onClickParams}
+        aria-label="Adjust Parameters"
       >
         <ChevronIcon height={10} width={10} rotate={editingParams ? 180 : 0} />
       </button>

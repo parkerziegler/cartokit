@@ -8,5 +8,6 @@
   stroke-width="2"
   stroke-linecap="round"
   stroke-linejoin="round"
-  class="pointer-events-none"><line x1="5" y1="12" x2="19" y2="12" /></svg
+  class="pointer-events-none"
+  aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /></svg
 >

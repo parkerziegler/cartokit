@@ -138,7 +138,7 @@
         >{d3.format(',')(data.length)}
         {pluralize('Feature', data.length)} in Viewport</span
       >
-      <button onclick={onClose}>
+      <button onclick={onClose} aria-label="Close">
         <CloseIcon />
       </button>
     </div>

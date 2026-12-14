@@ -10,6 +10,7 @@
   }
 
   interface Props {
+    'aria-label'?: string;
     action?: Snippet;
     selected: T;
     onchange: ChangeEventHandler<HTMLSelectElement>;
@@ -23,6 +24,7 @@
   let ref = $state<HTMLSelectElement | HTMLDivElement>();
 
   let {
+    'aria-label': ariaLabel,
     action,
     selected,
     onchange,
@@ -40,7 +42,13 @@
 
 {#snippet Select(options: Option<T>[])}
   <div class="ck-field flex h-7.5 gap-0.5">
-    <select class={['flex-1', className]} value={selected} {onchange} {id}>
+    <select
+      class={['flex-1', className]}
+      value={selected}
+      {onchange}
+      {id}
+      aria-label={ariaLabel}
+    >
       {#each options as option (option.value)}
         <option value={option.value} selected={option.value === selected}
           >{option.label}</option

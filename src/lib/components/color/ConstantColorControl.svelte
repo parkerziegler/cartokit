@@ -17,6 +17,13 @@
 
   let { channel, color, layerId, layerType, opacity }: Props = $props();
 
+  const LABELS: Record<Props['channel'], string> = {
+    fill: 'Fill',
+    stroke: 'Stroke'
+  };
+
+  let label = $derived(LABELS[channel]);
+
   function previewColor(
     channel: Props['channel'],
     layerId: string,
@@ -79,18 +86,21 @@
   <ColorInput
     bind:color
     id="{channel}-color-color-input"
+    aria-label="{label} Color"
     onchange={onColorChange}
     oninput={onColorInput}
   />
   <HexInput
     bind:color
     id="{channel}-color-text-input"
+    aria-label="{label} Hex Color"
     onchange={onColorChange}
   />
   <Separator class="-my-1.5 ml-auto" />
   <OpacityInput
     bind:opacity
     id="{channel}-opacity-input"
+    aria-label="{label} Opacity"
     onchange={onOpacityChange}
   />
 </div>

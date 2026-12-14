@@ -1,8 +1,11 @@
 <script lang="ts">
   import AttributeSelect from '#lib/components/data/AttributeSelect.svelte';
+  import HeatmapWeightIcon from '#lib/components/icons/HeatmapWeightIcon.svelte';
   import FieldLabel from '#lib/components/shared/FieldLabel.svelte';
   import NumberInput from '#lib/components/shared/NumberInput.svelte';
+  import RangeInput from '#lib/components/shared/RangeInput.svelte';
   import Select from '#lib/components/shared/Select.svelte';
+  import Separator from '#lib/components/shared/Separator.svelte';
   import { applyDiff, type CartoKitDiff } from '#lib/core/diff/index.ts';
   import type { CartoKitHeatmapLayer } from '#lib/types/index.ts';
 
@@ -63,10 +66,9 @@
 </script>
 
 {#if layer.style.heatmap.weight.type === 'Constant'}
-  <div class="flex gap-2">
+  <div class="flex flex-col gap-2">
     <Select
-      class="flex-1"
-      containerClass="flex-1"
+      containerClass="flex-1 flex-row items-center [&_div]:flex-1"
       id="heatmap-style-by-select"
       onchange={onWeightTypeChange}
       options={weightTypeOptions}
@@ -75,10 +77,25 @@
     />
     <div class="flex flex-col gap-2">
       <FieldLabel fieldId="heatmap-weight-value">Value</FieldLabel>
-      <div class="ck-field">
-        <NumberInput
-          id="heatmap-weight-value"
+      <div class="ck-field flex gap-2">
+        <div class="flex gap-1">
+          <div class="text-slate-400">
+            <HeatmapWeightIcon />
+          </div>
+          <NumberInput
+            id="heatmap-weight-value"
+            min={0}
+            step={0.1}
+            value={layer.style.heatmap.weight.value}
+            onchange={onWeightValueChange}
+          />
+        </div>
+        <Separator class="-my-1.5 ml-auto" />
+        <RangeInput
+          aria-label="Weight"
+          max={5}
           min={0}
+          step={0.1}
           value={layer.style.heatmap.weight.value}
           onchange={onWeightValueChange}
         />
@@ -88,6 +105,7 @@
 {:else}
   <div class="flex flex-col gap-2">
     <Select
+      containerClass="flex-1 flex-row items-center [&_div]:flex-1"
       title="Style by"
       options={weightTypeOptions}
       selected={layer.style.heatmap.weight.type}

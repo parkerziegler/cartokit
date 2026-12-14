@@ -1,12 +1,21 @@
 <script lang="ts">
   interface Props {
+    'aria-label'?: string;
     max: number;
     min: number;
     onchange: (value: number) => void;
+    step?: number;
     value: number;
   }
 
-  let { max, min, onchange, value }: Props = $props();
+  let {
+    'aria-label': ariaLabel,
+    max,
+    min,
+    onchange,
+    step = 1,
+    value
+  }: Props = $props();
 
   function onChange(event: Event & { currentTarget: HTMLInputElement }) {
     const input = parseFloat(event.currentTarget.value);
@@ -15,7 +24,16 @@
   }
 </script>
 
-<input type="range" {max} {min} bind:value onchange={onChange} class="flex-1" />
+<input
+  type="range"
+  {max}
+  {min}
+  {step}
+  aria-label={ariaLabel}
+  bind:value
+  onchange={onChange}
+  class="flex-1"
+/>
 
 <style lang="postcss">
   @reference 'tailwindcss';

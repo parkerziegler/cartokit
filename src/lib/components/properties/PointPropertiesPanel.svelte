@@ -17,7 +17,7 @@
 </script>
 
 <MenuItem title="Size">
-  <ConstantSize layerId={layer.id} size={layer.style.size} />
+  <ConstantSize label="Size" layerId={layer.id} size={layer.style.size} />
 </MenuItem>
 <MenuItem title="Fill">
   {#if layer.style.fill.visible}

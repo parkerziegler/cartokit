@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 23 14"
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  fill="none"
+  viewBox="0 0 23 14"
+  aria-hidden="true"
   ><path
     fill="#fff"
     d="M20.748 0h-1.86c2.753 3.94 2.77 10.046 0 14h1.86c2.768-3.954 2.752-10.06 0-14M2.07 0c-2.752 3.94-2.768 10.046 0 14h1.86c-2.768-3.954-2.752-10.06 0-14z"

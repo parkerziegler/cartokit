@@ -4,12 +4,18 @@
   import { decimalToPercent, percentToDecimal } from '#lib/utils/number.ts';
 
   interface Props {
+    'aria-label': string;
     id: string;
     opacity: number;
     onchange: (opacity: number) => void;
   }
 
-  let { id, opacity = $bindable(), onchange }: Props = $props();
+  let {
+    'aria-label': ariaLabel,
+    id,
+    opacity = $bindable(),
+    onchange
+  }: Props = $props();
 
   const STEPS: Record<string, number> = { ArrowUp: 1, ArrowDown: -1 };
 
@@ -50,6 +56,7 @@
   <input
     class="field-sizing-content max-w-8 min-w-4 text-right"
     {id}
+    aria-label={ariaLabel}
     onchange={onChange}
     onkeydown={onKeyDown}
     value={percent}

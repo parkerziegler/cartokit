@@ -65,5 +65,6 @@
   {options}
   selected={layer.type}
   id="layer-type-select"
+  aria-label="Layer Type"
   onchange={onLayerTypeChange}
 />

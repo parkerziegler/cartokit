@@ -2,12 +2,18 @@
   import * as z from 'zod';
 
   interface Props {
+    'aria-label': string;
     color: string;
     id: string;
     onchange: (color: string) => void;
   }
 
-  let { color = $bindable(), id, onchange }: Props = $props();
+  let {
+    'aria-label': ariaLabel,
+    color = $bindable(),
+    id,
+    onchange
+  }: Props = $props();
 
   // Three or six hex digits, with or without a leading #.
   const hexColor = z.string().regex(/^#?(?:[0-9a-f]{3}){1,2}$/i);
@@ -35,6 +41,7 @@
 <input
   class="mr-auto field-sizing-content max-w-16 min-w-8"
   {id}
+  aria-label={ariaLabel}
   onchange={onChange}
   value={color}
 />

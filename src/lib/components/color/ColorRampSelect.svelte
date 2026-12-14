@@ -12,6 +12,7 @@
     QuantitativeColorRamp,
     RampDirection
   } from '#lib/types/color.ts';
+  import { getColorSchemeLabel } from '#lib/utils/color/label.ts';
   import { QUANTITATIVE_COLOR_RAMPS } from '#lib/utils/color/ramp.ts';
   import OpacityInput from '../shared/OpacityInput.svelte';
 
@@ -81,13 +82,13 @@
   }
 </script>
 
-<div class="flex flex-col gap-2">
-  <FieldLabel fieldId="{channel}-ramp">Ramp</FieldLabel>
+{#snippet Ramp()}
   <div class="ck-field flex gap-2">
     <button
       {@attach onClickOutside({ callback: onClickOutsideCurrentRamp })}
       class="flex-1"
       id="{channel}-ramp"
+      aria-label="Ramp"
       bind:offsetHeight
       bind:offsetWidth
       onclick={onClickCurrentRamp}
@@ -98,11 +99,13 @@
     <button
       onclick={onRampReverse}
       data-testid="{channel}-ramp-reverse-button"
+      aria-label="Reverse Ramp"
       {@attach tooltip({ content: 'Reverse Ramp' })}><ReverseIcon /></button
     >
     <Separator class="-my-1.5" />
     <OpacityInput
       id="{channel}-opacity"
+      aria-label="Fill Opacity"
       onchange={onOpacityChange}
       bind:opacity
     />
@@ -121,6 +124,7 @@
               <button
                 onclick={() => onClickRamp(colramp)}
                 use:focus={() => colramp === ramp.id}
+                aria-label={getColorSchemeLabel(colramp)}
                 class="w-full p-2 hover:bg-slate-700"
               >
                 <ColorRamp ramp={colramp} direction={ramp.direction} />
@@ -131,4 +135,13 @@
       </Portal>
     {/if}
   </div>
-</div>
+{/snippet}
+
+{#if channel === 'fill-color'}
+  <div class="flex flex-col gap-2">
+    <FieldLabel fieldId="{channel}-ramp">Ramp</FieldLabel>
+    {@render Ramp()}
+  </div>
+{:else}
+  {@render Ramp()}
+{/if}

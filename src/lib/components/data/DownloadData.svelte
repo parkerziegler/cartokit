@@ -57,6 +57,7 @@
 
 <button
   onclick={onClick}
+  aria-label="Download Data"
   {@attach tooltip({
     content: 'Download Data',
     keybinding: 'D',
