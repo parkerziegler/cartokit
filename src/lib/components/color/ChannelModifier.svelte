@@ -12,12 +12,9 @@
 
   let { channel, layerId, visible }: Props = $props();
 
-  const LABELS: Record<Props['channel'], string> = {
-    fill: 'Fill',
-    stroke: 'Stroke'
-  };
-
-  let label = $derived(LABELS[channel]);
+  let label = $derived(
+    `${channel.charAt(0).toLocaleUpperCase()}${channel.slice(1)}`
+  );
 
   async function onRemove() {
     const diff: CartoKitDiff = {
@@ -42,19 +39,19 @@
 
 {#if visible}
   <button
-    onclick={onRemove}
-    data-testid="remove-{channel}-button"
-    aria-label="Remove {channel}"
     {@attach tooltip({ content: `Remove ${label}` })}
+    aria-label="Remove {channel}"
+    data-testid="remove-{channel}-button"
+    onclick={onRemove}
   >
     <MinusIcon />
   </button>
 {:else}
   <button
-    onclick={onAdd}
-    data-testid="add-{channel}-button"
-    aria-label="Add {channel}"
     {@attach tooltip({ content: `Add ${label}` })}
+    aria-label="Add {channel}"
+    data-testid="add-{channel}-button"
+    onclick={onAdd}
   >
     <PlusIcon />
   </button>
