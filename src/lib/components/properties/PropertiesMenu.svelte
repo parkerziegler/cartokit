@@ -79,10 +79,16 @@
 <Menu
   id="properties"
   class={[
-    'ease-cubic-out absolute top-4 right-4 z-10 max-h-[calc(100%-9rem)] w-70 overflow-auto transition-[max-height,translate,width] duration-[200ms,400ms,200ms]',
+    'ease-cubic-out absolute top-4 z-10 max-h-[calc(100%-9rem)] w-70 overflow-auto transition-[max-height,right,width] duration-[200ms,400ms,200ms]',
+    // Offset using right rather than translate. As of December 2026, Firefox
+    // ignores transforms on ancestors of an anchor when positioning anchored
+    // elements. We can switch this to transform once Firefox 164 lands:
+    // https://bugzilla.mozilla.org/show_bug.cgi?id=1993692.
+    $layout.sourceVisible
+      ? 'right-[calc(var(--source-width)+1rem)]'
+      : 'right-4',
     {
-      'max-h-[calc(100%-25.25rem)]': $layout.dataVisible,
-      '-translate-x-(--source-width)': $layout.sourceVisible
+      'max-h-[calc(100%-25.25rem)]': $layout.dataVisible
     }
   ]}
 >

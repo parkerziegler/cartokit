@@ -70,23 +70,13 @@
 
     await applyDiff(diff);
   }
-
-  async function onOpacityChange(opacity: number) {
-    const diff: CartoKitDiff = {
-      type: `${channel}-opacity`,
-      layerId,
-      payload: { opacity }
-    };
-
-    await applyDiff(diff);
-  }
 </script>
 
 <div class="ck-field flex flex-1 items-center gap-2">
   <ColorInput
+    aria-label="{label} Color"
     bind:color
     id="{channel}-color-color-input"
-    aria-label="{label} Color"
     onchange={onColorChange}
     oninput={onColorInput}
   />
@@ -98,9 +88,10 @@
   />
   <Separator class="-my-1.5 ml-auto" />
   <OpacityInput
-    bind:opacity
-    id="{channel}-opacity-input"
     aria-label="{label} Opacity"
-    onchange={onOpacityChange}
+    {channel}
+    id="{channel}-opacity-input"
+    {layerId}
+    bind:opacity
   />
 </div>

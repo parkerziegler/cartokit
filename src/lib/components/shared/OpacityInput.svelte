@@ -2,41 +2,52 @@
   import * as z from 'zod';
 
   import { decimalToPercent, percentToDecimal } from '#lib/utils/number.ts';
+  import { applyDiff, type CartoKitDiff } from '#lib/core/diff/index.ts';
 
   interface Props {
     'aria-label': string;
+    channel: 'fill' | 'heatmap' | 'stroke';
     id: string;
+    layerId: string;
     opacity: number;
-    onchange: (opacity: number) => void;
   }
 
   let {
     'aria-label': ariaLabel,
+    channel,
     id,
-    opacity = $bindable(),
-    onchange
+    layerId,
+    opacity = $bindable()
   }: Props = $props();
-
-  const STEPS: Record<string, number> = { ArrowUp: 1, ArrowDown: -1 };
-
-  // A whole or decimal number.
-  const Percent = z.coerce.number().min(0).max(100);
 
   let percent = $derived(decimalToPercent(opacity));
 
-  function onChange(event: Event & { currentTarget: HTMLInputElement }) {
+  const STEPS: Record<string, number> = { ArrowUp: 1, ArrowDown: -1 };
+  const Percent = z.coerce.number().min(0).max(100);
+
+  async function applyOpacityChange(opacity: number) {
+    const diff: CartoKitDiff = {
+      type: `${channel}-opacity`,
+      layerId,
+      payload: { opacity }
+    };
+
+    await applyDiff(diff);
+  }
+
+  async function onChange(event: Event & { currentTarget: HTMLInputElement }) {
     const input = event.currentTarget;
     const result = Percent.safeParse(input.value);
 
     if (result.success) {
       opacity = percentToDecimal(result.data);
-      onchange(opacity);
+      await applyOpacityChange(opacity);
     }
 
     input.value = `${percent}`;
   }
 
-  function onKeyDown(event: KeyboardEvent) {
+  async function onKeyDown(event: KeyboardEvent) {
     const step = STEPS[event.key];
 
     if (step) {
@@ -46,7 +57,7 @@
 
       if (result.success) {
         opacity = percentToDecimal(result.data);
-        onchange(opacity);
+        await applyOpacityChange(opacity);
       }
     }
   }

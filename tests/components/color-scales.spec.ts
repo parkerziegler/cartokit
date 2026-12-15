@@ -1,8 +1,25 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { waitForMapIdle } from '../utils/idle';
 import { openCartokit } from '../utils/navigate';
 import * as d3 from 'd3';
+
+/**
+ * Get the color of the first (leftmost) pixel of the ramp in the Legend.
+ *
+ * @param page The Playwright page.
+ * @returns The color of the pixel in hexadecimal format.
+ */
+async function getFirstRampColor(page: Page): Promise<string> {
+  const [r, g, b] = await page
+    .getByTestId('choropleth-legend')
+    .locator('canvas')
+    .evaluate((canvas: HTMLCanvasElement) =>
+      Array.from(canvas.getContext('2d')!.getImageData(0, 0, 1, 1).data)
+    );
+
+  return d3.rgb(r, g, b).formatHex();
+}
 
 test.describe('color scales', () => {
   test.beforeEach(async ({ page }) => {
@@ -208,6 +225,68 @@ test.describe('color scales', () => {
     // Assert a particular color for the first rectangle in the Legend.
     firstRect = page.getByTestId('choropleth-legend').locator('rect').first();
     await expect(firstRect).toHaveAttribute('fill', d3.schemeOranges[5][0]);
+  });
+
+  test('supports changing the color ramp', async ({ page }) => {
+    // Switch to Continuous to use a color ramp.
+    await page
+      .locator('#fill-classification-method-select')
+      .selectOption('Continuous');
+
+    const options = page.locator('#fill-ramp-options');
+    await expect(options).not.toBeVisible();
+
+    // Switch the color ramp to Viridis.
+    await page.locator('#fill-ramp').click();
+    await expect(options).toBeVisible();
+    await options.getByRole('button', { name: 'Viridis' }).click();
+
+    // Ensure the menu closes after picking a ramp.
+    await expect(options).not.toBeVisible();
+
+    // Assert the color at the start of the ramp in the Legend.
+    await expect
+      .poll(() => getFirstRampColor(page))
+      .toBe(d3.rgb(d3.interpolateViridis(0)).formatHex());
+
+    // Ensure reopening the menu focuses the current ramp.
+    await page.locator('#fill-ramp').click();
+    await expect(
+      options.getByRole('button', { name: 'Viridis' })
+    ).toBeFocused();
+
+    // Switch the color ramp to Spectral.
+    await options.getByRole('button', { name: 'Spectral' }).click();
+    await expect(options).not.toBeVisible();
+
+    // Assert the color at the start of the ramp in the Legend.
+    await expect
+      .poll(() => getFirstRampColor(page))
+      .toBe(d3.rgb(d3.interpolateSpectral(0)).formatHex());
+  });
+
+  test('supports reversing the color ramp direction', async ({ page }) => {
+    // Switch to Continuous to use a color ramp.
+    await page
+      .locator('#fill-classification-method-select')
+      .selectOption('Continuous');
+
+    // Assert the color at the start of the default (Forward) ramp.
+    await expect
+      .poll(() => getFirstRampColor(page))
+      .toBe(d3.rgb(d3.interpolateOranges(0)).formatHex());
+
+    // Reverse the color ramp.
+    await page.getByTestId('fill-ramp-reverse-button').click();
+    await expect
+      .poll(() => getFirstRampColor(page))
+      .toBe(d3.rgb(d3.interpolateOranges(1)).formatHex());
+
+    // Reverse it back to Forward.
+    await page.getByTestId('fill-ramp-reverse-button').click();
+    await expect
+      .poll(() => getFirstRampColor(page))
+      .toBe(d3.rgb(d3.interpolateOranges(0)).formatHex());
   });
 
   test('supports changing from Continuous to Quantile', async ({ page }) => {

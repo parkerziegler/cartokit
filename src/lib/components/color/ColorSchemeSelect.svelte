@@ -1,12 +1,10 @@
 <script lang="ts">
   import { tooltip } from '#lib/attachments/tooltip.ts';
-  import { onClickOutside } from '#lib/attachments/on-click-outside.ts';
   import { focus } from '#lib/actions/focus.svelte.ts';
   import ColorPalette from '#lib/components/color/ColorPalette.svelte';
   import ReverseIcon from '#lib/components/icons/ReverseIcon.svelte';
   import FieldLabel from '#lib/components/shared/FieldLabel.svelte';
   import OpacityInput from '#lib/components/shared/OpacityInput.svelte';
-  import Portal from '#lib/components/shared/Portal.svelte';
   import Separator from '#lib/components/shared/Separator.svelte';
   import { applyDiff, type CartoKitDiff } from '#lib/core/diff/index.ts';
   import type {
@@ -27,25 +25,16 @@
 
   interface Props {
     layerId: string;
-    onOpacityChange: (opacity: number) => void;
     opacity: number;
     scale:
       | Exclude<QuantitativeColorScale, ContinuousColorScale>
       | CategoricalColorScale;
   }
 
-  let {
-    layerId,
-    onOpacityChange,
-    opacity = $bindable(),
-    scale
-  }: Props = $props();
+  let { layerId, opacity = $bindable(), scale }: Props = $props();
 
   let showOptions = $state(false);
-  let offsetHeight = $state(0);
   let offsetWidth = $state(0);
-  let x = $state(0);
-  let y = $state(0);
 
   let schemes = $derived(
     scale.type === 'Categorical'
@@ -53,23 +42,13 @@
       : QUANTITATIVE_COLOR_SCHEMES
   );
 
-  let trigger: HTMLButtonElement;
-  const target = document.getElementById('map') ?? document.body;
-
-  function onClickCurrentScheme() {
-    showOptions = !showOptions;
-    ({ x, y } = trigger.getBoundingClientRect());
-  }
-
-  function onClickOutsideCurrentScheme() {
-    showOptions = false;
+  function onToggleOptions(event: ToggleEvent) {
+    showOptions = event.newState === 'open';
   }
 
   async function onClickScheme(
     scheme: CategoricalColorScheme | QuantitativeColorScheme
   ) {
-    showOptions = false;
-
     const diff: CartoKitDiff = {
       type: 'fill-color-scheme',
       layerId,
@@ -102,13 +81,10 @@
   <FieldLabel fieldId="color-scheme">Scheme</FieldLabel>
   <div class="ck-field flex gap-2">
     <button
-      {@attach onClickOutside({ callback: onClickOutsideCurrentScheme })}
-      class="flex-1"
+      class="palette flex-1"
       id="color-scheme"
-      bind:offsetHeight
+      popovertarget="color-scheme-options"
       bind:offsetWidth
-      onclick={onClickCurrentScheme}
-      bind:this={trigger}
     >
       <ColorPalette
         scheme={scale.scheme.id}
@@ -124,39 +100,53 @@
     >
     <Separator class="-my-1.5" />
     <OpacityInput
-      id="fill-opacity-input"
       aria-label="Fill Opacity"
-      onchange={onOpacityChange}
+      channel="fill"
+      id="fill-opacity-input"
+      {layerId}
       bind:opacity
     />
-    {#if showOptions}
-      <Portal
-        {target}
-        class="absolute z-10"
-        style="top: {offsetHeight + y + 4}px; left: {x -
-          8}px; width: {offsetWidth + 16}px;"
-      >
-        <ul
-          class="flex max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg"
-        >
-          {#each schemes as scheme (scheme)}
-            <li class="flex">
-              <button
-                onclick={() => onClickScheme(scheme)}
-                use:focus={() => scheme === scale.scheme.id}
-                aria-label={getColorSchemeLabel(scheme)}
-                class="flex-1 p-2 hover:bg-slate-700"
-              >
-                <ColorPalette
-                  {scheme}
-                  direction={scale.scheme.direction}
-                  count={scale.type === 'Categorical' ? undefined : scale.steps}
-                />
-              </button>
-            </li>
-          {/each}
-        </ul>
-      </Portal>
-    {/if}
+    <ul
+      popover="auto"
+      id="color-scheme-options"
+      ontoggle={onToggleOptions}
+      class="palette-menu -mx-2 max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg open:flex"
+      style="width: calc({offsetWidth}px + 1rem);"
+    >
+      {#each schemes as scheme (scheme)}
+        <li class="flex">
+          <button
+            popovertarget="color-scheme-options"
+            popovertargetaction="hide"
+            onclick={() => onClickScheme(scheme)}
+            use:focus={() => showOptions && scheme === scale.scheme.id}
+            aria-label={getColorSchemeLabel(scheme)}
+            class="flex-1 p-2 hover:bg-slate-700"
+          >
+            <ColorPalette
+              {scheme}
+              direction={scale.scheme.direction}
+              count={scale.type === 'Categorical' ? undefined : scale.steps}
+            />
+          </button>
+        </li>
+      {/each}
+    </ul>
   </div>
 </div>
+
+<style lang="postcss">
+  @reference 'tailwindcss';
+
+  .palette {
+    anchor-name: --palette;
+  }
+
+  .palette-menu {
+    @apply inset-auto my-2;
+
+    position-anchor: --palette;
+    position-area: end center;
+    position-try-fallbacks: flip-block;
+  }
+</style>
