@@ -16,14 +16,14 @@
 
 <div class="grid grid-cols-[minmax(0,1fr)_min-content_min-content] gap-2">
   <AttributeSelect
-    {layerId}
     attributeKind={fill.type}
-    selected={fill.attribute}
     channel="fill"
+    {layerId}
+    selected={fill.attribute}
   />
   <ClassificationMethodSelect
-    {layerId}
     attribute={fill.attribute}
+    {layerId}
     scale={fill.scale}
   />
   {#if fill.scale.type !== 'Continuous'}

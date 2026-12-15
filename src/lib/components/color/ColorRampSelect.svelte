@@ -23,7 +23,7 @@
     ramp: { id: QuantitativeColorRamp; direction: RampDirection };
   }
 
-  let { channel, layerId, opacity = $bindable(), ramp }: Props = $props();
+  let { channel, layerId, opacity, ramp }: Props = $props();
 
   let offsetWidth = $state(0);
   let showOptions = $state(false);
@@ -85,7 +85,7 @@
       {channel}
       id="{channel}-opacity"
       {layerId}
-      bind:opacity
+      {opacity}
     />
     <ul
       class="ramp-menu -mx-2 max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg open:flex"

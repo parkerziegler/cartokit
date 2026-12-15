@@ -104,7 +104,7 @@
       channel="fill"
       id="fill-opacity-input"
       {layerId}
-      bind:opacity
+      {opacity}
     />
     <ul
       class="palette-menu -mx-2 max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg open:flex"

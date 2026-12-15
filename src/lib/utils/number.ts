@@ -25,7 +25,7 @@ export function signedSquare(value: number): number {
  * @returns The decimal value of the percent between 0 and 1.
  */
 export function percentToDecimal(percent: number): number {
-  return percent / 100;
+  return precise(percent / 100);
 }
 
 /**
@@ -35,17 +35,26 @@ export function percentToDecimal(percent: number): number {
  * @returns The formatted percent string.
  */
 export function decimalToPercent(decimal: number): number {
-  return decimal * 100;
+  return precise(decimal * 100);
 }
 
 /**
- * Increment a number by a delta, trimming floating-point error from the result
- * while preserving the precision of the input value.
+ * Increment a number by a delta.
  *
  * @param value The input value, e.g., 1.1.
  * @param delta The amount to add, e.g., 0.1. Use a negative delta to decrement.
- * @returns The incremented value, e.g., 1.2 rather than 1.2000000000000002.
+ * @returns The incremented value, e.g., 1.2 rather than 1.2.
  */
 export function increment(value: number, delta: number): number {
-  return parseFloat((value + delta).toFixed(10));
+  return precise(value + delta);
+}
+
+/**
+ * Trim error inctroduced by floating point computation.
+ *
+ * @param n A number with potential floating point error.
+ * @returns The number with error trimmed.
+ */
+function precise(n: number): number {
+  return parseFloat(n.toFixed(10));
 }

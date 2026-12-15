@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { startCase } from 'lodash-es';
+
   import ColorInput from '#lib/components/shared/ColorInput.svelte';
   import HexInput from '#lib/components/shared/HexInput.svelte';
   import OpacityInput from '#lib/components/shared/OpacityInput.svelte';
@@ -17,12 +19,21 @@
 
   let { channel, color, layerId, layerType, opacity }: Props = $props();
 
-  const LABELS: Record<Props['channel'], string> = {
-    fill: 'Fill',
-    stroke: 'Stroke'
-  };
+  let label = $derived(startCase(channel));
 
-  let label = $derived(LABELS[channel]);
+  async function onColorChange(color: string) {
+    const diff: CartoKitDiff = {
+      type: `${channel}-color`,
+      layerId,
+      payload: { color }
+    };
+
+    await applyDiff(diff);
+  }
+
+  function onColorInput(color: string) {
+    previewColor(channel, layerId, layerType, color);
+  }
 
   function previewColor(
     channel: Props['channel'],
@@ -56,20 +67,6 @@
         break;
     }
   }
-
-  function onColorInput(color: string) {
-    previewColor(channel, layerId, layerType, color);
-  }
-
-  async function onColorChange(color: string) {
-    const diff: CartoKitDiff = {
-      type: `${channel}-color`,
-      layerId,
-      payload: { color }
-    };
-
-    await applyDiff(diff);
-  }
 </script>
 
 <div class="ck-field flex flex-1 items-center gap-2">
@@ -81,9 +78,9 @@
     oninput={onColorInput}
   />
   <HexInput
+    aria-label="{label} Hex Color"
     bind:color
     id="{channel}-color-text-input"
-    aria-label="{label} Hex Color"
     onchange={onColorChange}
   />
   <Separator class="-my-1.5 ml-auto" />
@@ -92,6 +89,6 @@
     {channel}
     id="{channel}-opacity-input"
     {layerId}
-    bind:opacity
+    {opacity}
   />
 </div>

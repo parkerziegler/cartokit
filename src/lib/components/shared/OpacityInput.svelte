@@ -1,8 +1,12 @@
 <script lang="ts">
   import * as z from 'zod';
 
-  import { decimalToPercent, percentToDecimal } from '#lib/utils/number.ts';
   import { applyDiff, type CartoKitDiff } from '#lib/core/diff/index.ts';
+  import {
+    decimalToPercent,
+    percentToDecimal,
+    increment
+  } from '#lib/utils/number.ts';
 
   interface Props {
     'aria-label': string;
@@ -17,7 +21,7 @@
     channel,
     id,
     layerId,
-    opacity = $bindable()
+    opacity
   }: Props = $props();
 
   let percent = $derived(decimalToPercent(opacity));
@@ -53,9 +57,11 @@
     if (step) {
       // Stop the caret jumping to the start or end of the field.
       event.preventDefault();
-      const result = Percent.safeParse(percent + step);
+      console.log('Increment: ', increment(percent, step));
+      const result = Percent.safeParse(increment(percent, step));
 
       if (result.success) {
+        console.log('Result: ', result.data);
         opacity = percentToDecimal(result.data);
         await applyOpacityChange(opacity);
       }

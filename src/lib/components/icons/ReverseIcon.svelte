@@ -1,14 +1,14 @@
 <svg
+  aria-hidden="true"
   width="12"
   height="12"
   viewBox="0 0 24 24"
-  xmlns="http://www.w3.org/2000/svg"
   fill="none"
   stroke="currentColor"
-  stroke-width="2"
   stroke-linecap="round"
   stroke-linejoin="round"
-  aria-hidden="true"
+  stroke-width="2"
+  xmlns="http://www.w3.org/2000/svg"
 >
   <path d="M19 9.5H5" />
   <path d="M5 9.5L12 2.5" />

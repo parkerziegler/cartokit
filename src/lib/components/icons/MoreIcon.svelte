@@ -1,15 +1,15 @@
 <svg
+  aria-hidden="true"
   width="16"
   height="16"
   viewBox="0 0 24 24"
   fill="none"
   xmlns="http://www.w3.org/2000/svg"
-  aria-hidden="true"
 >
   <path
-    fill-rule="evenodd"
-    clip-rule="evenodd"
     d="M8 11.5C8 12.3284 7.32843 13 6.5 13C5.67157 13 5 12.3284 5 11.5C5 10.6716 5.67157 10 6.5 10C7.32843 10 8 10.6716 8 11.5ZM13.5 11.5C13.5 12.3284 12.8284 13 12 13C11.1716 13 10.5 12.3284 10.5 11.5C10.5 10.6716 11.1716 10 12 10C12.8284 10 13.5 10.6716 13.5 11.5ZM17.5 13C18.3284 13 19 12.3284 19 11.5C19 10.6716 18.3284 10 17.5 10C16.6716 10 16 10.6716 16 11.5C16 12.3284 16.6716 13 17.5 13Z"
+    clip-rule="evenodd"
     fill="currentColor"
+    fill-rule="evenodd"
   />
 </svg>
