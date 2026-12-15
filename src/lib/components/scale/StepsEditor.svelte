@@ -7,7 +7,7 @@
     QuantitativeColorScale
   } from '#lib/types/index.ts';
   import type { QuantitativeAttributeEntry } from '#lib/types/catalog.ts';
-  import { materializeColorScheme } from '#lib/utils/color/scheme.ts';
+  import { materializeColorScheme } from '#lib/utils/color.ts';
 
   interface Props {
     layerId: string;

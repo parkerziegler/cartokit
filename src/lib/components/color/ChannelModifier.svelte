@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { startCase } from 'lodash-es';
+
   import { tooltip } from '#lib/attachments/tooltip.ts';
   import MinusIcon from '#lib/components/icons/MinusIcon.svelte';
   import PlusIcon from '#lib/components/icons/PlusIcon.svelte';
@@ -12,9 +14,7 @@
 
   let { channel, layerId, visible }: Props = $props();
 
-  let label = $derived(
-    `${channel.charAt(0).toLocaleUpperCase()}${channel.slice(1)}`
-  );
+  let label = $derived(startCase(channel));
 
   async function onAdd() {
     const diff: CartoKitDiff = {

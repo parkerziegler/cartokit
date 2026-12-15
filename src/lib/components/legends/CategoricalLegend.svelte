@@ -6,7 +6,7 @@
     ConstantStroke,
     LayerType
   } from '#lib/types/index.ts';
-  import { materializeColorScheme } from '#lib/utils/color/scheme.ts';
+  import { materializeColorScheme } from '#lib/utils/color.ts';
 
   interface Props {
     fill: CategoricalFill;

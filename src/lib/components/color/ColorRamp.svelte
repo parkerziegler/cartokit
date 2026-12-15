@@ -5,7 +5,7 @@
     QuantitativeColorRamp,
     RampDirection
   } from '#lib/types/color.ts';
-  import { materializeColorRamp } from '#lib/utils/color/ramp.ts';
+  import { materializeColorRamp } from '#lib/utils/color.ts';
 
   interface Props {
     ramp: QuantitativeColorRamp;

@@ -2,6 +2,10 @@ import type { CartoKitDiff } from '#lib/core/diff/index.ts';
 import type { PatchFnParams, PatchFnResult } from '#lib/core/patch/index.ts';
 import { catalog } from '#lib/state/catalog.svelte.ts';
 import type {
+  CategoricalAttributeEntry,
+  QuantitativeAttributeEntry
+} from '#lib/types/catalog.ts';
+import type {
   CartoKitChoroplethLayer,
   CartoKitPointLayer,
   CartoKitPolygonLayer,
@@ -10,19 +14,15 @@ import type {
   ContinuousColorScale,
   QuantitativeColorScale
 } from '#lib/types/index.ts';
-import type {
-  CategoricalAttributeEntry,
-  QuantitativeAttributeEntry
-} from '#lib/types/catalog.ts';
 import {
   selectCategoricalAttribute,
   selectQuantitativeAttribute
 } from '#lib/utils/attribute.ts';
-import { randomColor } from '#lib/utils/color.ts';
 import {
   convertRampToScheme,
-  convertSchemeToRamp
-} from '#lib/utils/color/converter.ts';
+  convertSchemeToRamp,
+  randomColor
+} from '#lib/utils/color.ts';
 import {
   DEFAULT_CATEGORICAL_SCHEME,
   DEFAULT_COUNT,

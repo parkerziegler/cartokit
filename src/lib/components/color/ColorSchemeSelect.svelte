@@ -1,27 +1,27 @@
 <script lang="ts">
-  import { tooltip } from '#lib/attachments/tooltip.ts';
   import { focus } from '#lib/attachments/focus.ts';
+  import { tooltip } from '#lib/attachments/tooltip.ts';
   import ColorPalette from '#lib/components/color/ColorPalette.svelte';
   import ReverseIcon from '#lib/components/icons/ReverseIcon.svelte';
   import FieldLabel from '#lib/components/shared/FieldLabel.svelte';
   import OpacityInput from '#lib/components/shared/OpacityInput.svelte';
   import Separator from '#lib/components/shared/Separator.svelte';
   import { applyDiff, type CartoKitDiff } from '#lib/core/diff/index.ts';
+  import {
+    type CategoricalColorScheme,
+    type QuantitativeColorScheme,
+    type SchemeDirection
+  } from '#lib/types/color.ts';
   import type {
     CategoricalColorScale,
     ContinuousColorScale,
     QuantitativeColorScale
   } from '#lib/types/index.ts';
   import {
-    type CategoricalColorScheme,
-    type QuantitativeColorScheme,
-    type SchemeDirection
-  } from '#lib/types/color.ts';
-  import { getColorSchemeLabel } from '#lib/utils/color/label.ts';
-  import {
     CATEGORICAL_COLOR_SCHEMES,
+    getColorSchemeLabel,
     QUANTITATIVE_COLOR_SCHEMES
-  } from '#lib/utils/color/scheme.ts';
+  } from '#lib/utils/color.ts';
 
   interface Props {
     layerId: string;

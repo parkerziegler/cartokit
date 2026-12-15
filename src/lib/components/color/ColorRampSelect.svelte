@@ -11,8 +11,10 @@
     QuantitativeColorRamp,
     RampDirection
   } from '#lib/types/color.ts';
-  import { getColorSchemeLabel } from '#lib/utils/color/label.ts';
-  import { QUANTITATIVE_COLOR_RAMPS } from '#lib/utils/color/ramp.ts';
+  import {
+    getColorRampLabel,
+    QUANTITATIVE_COLOR_RAMPS
+  } from '#lib/utils/color.ts';
 
   interface Props {
     channel: 'fill' | 'heatmap';
@@ -95,7 +97,7 @@
       {#each QUANTITATIVE_COLOR_RAMPS as colramp (colramp)}
         <li>
           <button
-            aria-label={getColorSchemeLabel(colramp)}
+            aria-label={getColorRampLabel(colramp)}
             class="w-full p-2 hover:bg-slate-700"
             {@attach focus(() => showOptions && colramp === ramp.id)}
             onclick={() => onClickRamp(colramp)}
