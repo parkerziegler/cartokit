@@ -16,9 +16,9 @@
     `${channel.charAt(0).toLocaleUpperCase()}${channel.slice(1)}`
   );
 
-  async function onRemove() {
+  async function onAdd() {
     const diff: CartoKitDiff = {
-      type: `remove-${channel}`,
+      type: `add-${channel}`,
       layerId,
       payload: {}
     };
@@ -26,9 +26,9 @@
     await applyDiff(diff);
   }
 
-  async function onAdd() {
+  async function onRemove() {
     const diff: CartoKitDiff = {
-      type: `add-${channel}`,
+      type: `remove-${channel}`,
       layerId,
       payload: {}
     };

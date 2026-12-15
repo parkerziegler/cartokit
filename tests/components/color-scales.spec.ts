@@ -249,11 +249,11 @@ test.describe('color scales', () => {
       .poll(() => getFirstRampColor(page))
       .toBe(d3.rgb(d3.interpolateViridis(0)).formatHex());
 
-    // Ensure reopening the menu focuses the current ramp.
+    // Ensure reopening the menu focuses the current ramp and shows its outline.
     await page.locator('#fill-ramp').click();
-    await expect(
-      options.getByRole('button', { name: 'Viridis' })
-    ).toBeFocused();
+    const viridis = options.getByRole('button', { name: 'Viridis' });
+    await expect(viridis).toBeFocused();
+    await expect(viridis).toHaveCSS('outline-style', 'auto');
 
     // Switch the color ramp to Spectral.
     await options.getByRole('button', { name: 'Spectral' }).click();

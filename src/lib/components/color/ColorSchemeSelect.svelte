@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tooltip } from '#lib/attachments/tooltip.ts';
-  import { focus } from '#lib/actions/focus.svelte.ts';
+  import { focus } from '#lib/attachments/focus.ts';
   import ColorPalette from '#lib/components/color/ColorPalette.svelte';
   import ReverseIcon from '#lib/components/icons/ReverseIcon.svelte';
   import FieldLabel from '#lib/components/shared/FieldLabel.svelte';
@@ -42,10 +42,6 @@
       : QUANTITATIVE_COLOR_SCHEMES
   );
 
-  function onToggleOptions(event: ToggleEvent) {
-    showOptions = event.newState === 'open';
-  }
-
   async function onClickScheme(
     scheme: CategoricalColorScheme | QuantitativeColorScheme
   ) {
@@ -75,6 +71,10 @@
 
     await applyDiff(diff);
   }
+
+  function onToggleOptions(event: ToggleEvent) {
+    showOptions = event.newState === 'open';
+  }
 </script>
 
 <div class="flex flex-col gap-2">
@@ -87,16 +87,16 @@
       bind:offsetWidth
     >
       <ColorPalette
-        scheme={scale.scheme.id}
-        direction={scale.scheme.direction}
         count={scale.type === 'Categorical' ? undefined : scale.steps}
+        direction={scale.scheme.direction}
+        scheme={scale.scheme.id}
       />
     </button>
     <button
-      onclick={onSchemeReverse}
-      data-testid="color-scheme-reverse-button"
+      {@attach tooltip({ content: 'Reverse Scheme' })}
       aria-label="Reverse Scheme"
-      {@attach tooltip({ content: 'Reverse Scheme' })}><ReverseIcon /></button
+      data-testid="color-scheme-reverse-button"
+      onclick={onSchemeReverse}><ReverseIcon /></button
     >
     <Separator class="-my-1.5" />
     <OpacityInput
@@ -107,26 +107,26 @@
       bind:opacity
     />
     <ul
-      popover="auto"
+      class="palette-menu -mx-2 max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg open:flex"
       id="color-scheme-options"
       ontoggle={onToggleOptions}
-      class="palette-menu -mx-2 max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg open:flex"
+      popover="auto"
       style="width: calc({offsetWidth}px + 1rem);"
     >
       {#each schemes as scheme (scheme)}
         <li class="flex">
           <button
-            popovertarget="color-scheme-options"
-            popovertargetaction="hide"
-            onclick={() => onClickScheme(scheme)}
-            use:focus={() => showOptions && scheme === scale.scheme.id}
+            {@attach focus(() => showOptions && scheme === scale.scheme.id)}
             aria-label={getColorSchemeLabel(scheme)}
             class="flex-1 p-2 hover:bg-slate-700"
+            onclick={() => onClickScheme(scheme)}
+            popovertarget="color-scheme-options"
+            popovertargetaction="hide"
           >
             <ColorPalette
-              {scheme}
               direction={scale.scheme.direction}
               count={scale.type === 'Categorical' ? undefined : scale.steps}
+              {scheme}
             />
           </button>
         </li>

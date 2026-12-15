@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { focus } from '#lib/actions/focus.svelte.ts';
+  import { focus } from '#lib/attachments/focus.ts';
   import { tooltip } from '#lib/attachments/tooltip.ts';
   import ColorRamp from '#lib/components/color/ColorRamp.svelte';
   import ReverseIcon from '#lib/components/icons/ReverseIcon.svelte';
@@ -23,12 +23,8 @@
 
   let { channel, layerId, opacity = $bindable(), ramp }: Props = $props();
 
-  let showOptions = $state(false);
   let offsetWidth = $state(0);
-
-  function onToggleOptions(event: ToggleEvent) {
-    showOptions = event.newState === 'open';
-  }
+  let showOptions = $state(false);
 
   async function onClickRamp(id: QuantitativeColorRamp) {
     const diff: CartoKitDiff =
@@ -58,49 +54,53 @@
 
     await applyDiff(diff);
   }
+
+  function onToggleOptions(event: ToggleEvent) {
+    showOptions = event.newState === 'open';
+  }
 </script>
 
 {#snippet Ramp()}
   <div class="ck-field flex gap-2">
     <button
+      aria-label="Ramp"
       class="ramp flex-1"
       id="{channel}-ramp"
-      aria-label="Ramp"
-      popovertarget="{channel}-ramp-options"
       bind:offsetWidth
+      popovertarget="{channel}-ramp-options"
     >
-      <ColorRamp ramp={ramp.id} direction={ramp.direction} />
+      <ColorRamp direction={ramp.direction} ramp={ramp.id} />
     </button>
     <button
-      onclick={onRampReverse}
-      data-testid="{channel}-ramp-reverse-button"
+      {@attach tooltip({ content: 'Reverse Ramp' })}
       aria-label="Reverse Ramp"
-      {@attach tooltip({ content: 'Reverse Ramp' })}><ReverseIcon /></button
+      data-testid="{channel}-ramp-reverse-button"
+      onclick={onRampReverse}><ReverseIcon /></button
     >
     <Separator class="-my-1.5" />
     <OpacityInput
-      id="{channel}-opacity"
       aria-label="{channel} Opacity"
       {channel}
+      id="{channel}-opacity"
       {layerId}
       bind:opacity
     />
     <ul
-      popover="auto"
+      class="ramp-menu -mx-2 max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg open:flex"
       id="{channel}-ramp-options"
       ontoggle={onToggleOptions}
-      class="ramp-menu -mx-2 max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg open:flex"
+      popover="auto"
       style="width: calc({offsetWidth}px + 1rem);"
     >
       {#each QUANTITATIVE_COLOR_RAMPS as colramp (colramp)}
         <li>
           <button
-            popovertarget="{channel}-ramp-options"
-            popovertargetaction="hide"
-            onclick={() => onClickRamp(colramp)}
-            use:focus={() => showOptions && colramp === ramp.id}
             aria-label={getColorSchemeLabel(colramp)}
             class="w-full p-2 hover:bg-slate-700"
+            {@attach focus(() => showOptions && colramp === ramp.id)}
+            onclick={() => onClickRamp(colramp)}
+            popovertarget="{channel}-ramp-options"
+            popovertargetaction="hide"
           >
             <ColorRamp ramp={colramp} direction={ramp.direction} />
           </button>
