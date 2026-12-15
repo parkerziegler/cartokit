@@ -31,7 +31,7 @@
 </script>
 
 <div class="hidden">
-  <div bind:this={ref} class={className} {style}>
+  <div bind:this={ref} {style} class={className}>
     {@render children()}
   </div>
 </div>

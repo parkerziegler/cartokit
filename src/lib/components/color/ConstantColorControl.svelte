@@ -71,23 +71,23 @@
 
 <div class="ck-field flex flex-1 items-center gap-2">
   <ColorInput
-    aria-label="{label} Color"
-    bind:color
     id="{channel}-color-color-input"
+    aria-label="{label} Color"
     onchange={onColorChange}
     oninput={onColorInput}
+    bind:color
   />
   <HexInput
-    aria-label="{label} Hex Color"
-    bind:color
     id="{channel}-color-text-input"
+    aria-label="{label} Hex Color"
     onchange={onColorChange}
+    bind:color
   />
   <Separator class="-my-1.5 ml-auto" />
   <OpacityInput
+    id="{channel}-opacity-input"
     aria-label="{label} Opacity"
     {channel}
-    id="{channel}-opacity-input"
     {layerId}
     {opacity}
   />

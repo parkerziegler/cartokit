@@ -1,4 +1,4 @@
-<script module lang="ts">
+<script lang="ts" module>
   export interface ControlPoint {
     direction: Direction;
     lat: number;
@@ -118,19 +118,19 @@
 
 <div bind:this={container} data-testid="control-point-{direction}">
   <svg
-    width="8"
+    style="anchor-name: --control-point-{direction};"
     height="8"
     viewBox="0 0 8 8"
-    style="anchor-name: --control-point-{direction};"
+    width="8"
   >
     <rect
-      x="0.5"
-      y="0.5"
-      width="7"
-      height="7"
       fill="#ffffff"
+      height="7"
       stroke={DEFAULT_SELECTION_COLOR}
       stroke-width="1"
+      width="7"
+      x="0.5"
+      y="0.5"
     />
   </svg>
   {@render children?.()}

@@ -167,30 +167,30 @@
   >
     <form class="flex flex-col gap-2" onsubmit={onSubmit}>
       <textarea
-        aria-label="Prompt"
+        bind:this={textarea}
         class={[
           'h-14 w-96 resize-none bg-slate-900 p-2 text-white',
           chat.dialog.length === 0
             ? 'rounded-sm rounded-b-none'
             : 'rounded-none'
         ]}
+        aria-label="Prompt"
         disabled={requestInFlight}
         onkeydown={onKeyDown}
         placeholder="Prompt the model to update the map..."
-        bind:this={textarea}
         bind:value={chat.prompt}></textarea>
       <div class="flex items-center justify-between px-1 pb-1">
         <Select
-          aria-label="Model"
-          class="flex items-center justify-center rounded-xs p-1! font-mono text-xs text-white hover:border-transparent hover:bg-slate-800 focus:border-transparent"
           id="chat-model"
-          selected={chat.model}
-          options={MODELS}
+          class="flex items-center justify-center rounded-xs p-1! font-mono text-xs text-white hover:border-transparent hover:bg-slate-800 focus:border-transparent"
+          aria-label="Model"
           onchange={onModelChange}
+          options={MODELS}
+          selected={chat.model}
         />
         <button
-          aria-label="Send Prompt"
           class="flex h-5.5 w-5.5 items-center justify-center rounded-xs border border-white bg-slate-400 text-white transition-colors disabled:border-transparent disabled:bg-slate-900 disabled:text-slate-400"
+          aria-label="Send Prompt"
           disabled={requestInFlight || !chat.prompt.length}
         >
           <ArrowUpIcon />

@@ -96,9 +96,9 @@
     >{layer.displayName}
     {#snippet action()}
       <button
-        onclick={onPropertiesMenuClose}
-        data-testid="close-properties-menu-button"
         aria-label="Close"
+        data-testid="close-properties-menu-button"
+        onclick={onPropertiesMenuClose}
       >
         <CloseIcon />
       </button>

@@ -39,8 +39,8 @@
 </script>
 
 <input
-  class="mr-auto field-sizing-content max-w-16 min-w-8"
   {id}
+  class="mr-auto field-sizing-content max-w-16 min-w-8"
   aria-label={ariaLabel}
   onchange={onChange}
   value={color}

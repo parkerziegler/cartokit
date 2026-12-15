@@ -63,10 +63,10 @@
 </script>
 
 <Select
+  id="style-by-select"
   containerClass="flex-1 flex-row items-center [&_div]:flex-1"
-  title="Style by"
+  onchange={onVisualizationTypeChange}
   {options}
   selected={visualizationType}
-  id="style-by-select"
-  onchange={onVisualizationTypeChange}
+  title="Style by"
 />

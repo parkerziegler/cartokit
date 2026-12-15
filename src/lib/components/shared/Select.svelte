@@ -1,4 +1,4 @@
-<script lang="ts" generics="T">
+<script generics="T" lang="ts">
   import type { Snippet } from 'svelte';
   import type { ChangeEventHandler } from 'svelte/elements';
 
@@ -43,14 +43,14 @@
 {#snippet Select(options: Option<T>[])}
   <div class="ck-field flex h-7.5 gap-0.5">
     <select
-      class={['flex-1', className]}
-      value={selected}
-      {onchange}
       {id}
+      class={['flex-1', className]}
       aria-label={ariaLabel}
+      {onchange}
+      value={selected}
     >
       {#each options as option (option.value)}
-        <option value={option.value} selected={option.value === selected}
+        <option selected={option.value === selected} value={option.value}
           >{option.label}</option
         >
       {/each}
@@ -62,7 +62,7 @@
 {/snippet}
 
 {#if title}
-  <div class={['flex flex-col gap-2', containerClass]} bind:this={ref}>
+  <div bind:this={ref} class={['flex flex-col gap-2', containerClass]}>
     <FieldLabel fieldId={id}>
       {title}
     </FieldLabel>

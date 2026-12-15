@@ -35,9 +35,9 @@
         opacity={layer.style.fill.opacity}
       />
     {:else if layer.style.fill.type === 'Quantitative'}
-      <RangeColorControl layerId={layer.id} fill={layer.style.fill} />
+      <RangeColorControl fill={layer.style.fill} layerId={layer.id} />
     {:else}
-      <CategoricalColorControl layerId={layer.id} fill={layer.style.fill} />
+      <CategoricalColorControl fill={layer.style.fill} layerId={layer.id} />
     {/if}
   {/if}
   {#snippet action()}

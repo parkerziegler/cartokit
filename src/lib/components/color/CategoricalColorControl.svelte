@@ -12,9 +12,9 @@
 </script>
 
 <AttributeSelect
-  {layerId}
   attributeKind={fill.type}
-  selected={fill.attribute}
   channel="fill"
+  {layerId}
+  selected={fill.attribute}
 />
 <ColorSchemeSelect {layerId} opacity={fill.opacity} scale={fill.scale} />

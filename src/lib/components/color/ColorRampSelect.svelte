@@ -65,11 +65,11 @@
 {#snippet Ramp()}
   <div class="ck-field flex gap-2">
     <button
-      aria-label="Ramp"
-      class="ramp flex-1"
       id="{channel}-ramp"
-      bind:offsetWidth
+      class="ramp flex-1"
+      aria-label="Ramp"
       popovertarget="{channel}-ramp-options"
+      bind:offsetWidth
     >
       <ColorRamp direction={ramp.direction} ramp={ramp.id} />
     </button>
@@ -81,30 +81,30 @@
     >
     <Separator class="-my-1.5" />
     <OpacityInput
+      id="{channel}-opacity"
       aria-label="{channel} Opacity"
       {channel}
-      id="{channel}-opacity"
       {layerId}
       {opacity}
     />
     <ul
-      class="ramp-menu -mx-2 max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg open:flex"
       id="{channel}-ramp-options"
+      style="width: calc({offsetWidth}px + 1rem);"
+      class="ramp-menu -mx-2 max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg open:flex"
       ontoggle={onToggleOptions}
       popover="auto"
-      style="width: calc({offsetWidth}px + 1rem);"
     >
       {#each QUANTITATIVE_COLOR_RAMPS as colramp (colramp)}
         <li>
           <button
-            aria-label={getColorRampLabel(colramp)}
             class="w-full p-2 hover:bg-slate-700"
             {@attach focus(() => showOptions && colramp === ramp.id)}
+            aria-label={getColorRampLabel(colramp)}
             onclick={() => onClickRamp(colramp)}
             popovertarget="{channel}-ramp-options"
             popovertargetaction="hide"
           >
-            <ColorRamp ramp={colramp} direction={ramp.direction} />
+            <ColorRamp direction={ramp.direction} ramp={colramp} />
           </button>
         </li>
       {/each}

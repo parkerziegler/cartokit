@@ -38,10 +38,10 @@
 
 <div class="grid grid-cols-[minmax(0,1fr)_min-content] gap-2">
   <AttributeSelect
-    layerId={layer.id}
     attributeKind="Quantitative"
-    selected={layer.style.size.attribute}
     channel="size"
+    layerId={layer.id}
+    selected={layer.style.size.attribute}
   />
   <div class="flex items-center gap-2">
     <div class="flex flex-col gap-2">
@@ -50,8 +50,8 @@
         <NumberInput
           id="min-radius"
           min={1}
-          value={layer.style.size.min}
           onchange={onMinSizeChange}
+          value={layer.style.size.min}
         />
       </div>
     </div>
@@ -61,8 +61,8 @@
         <NumberInput
           id="max-radius"
           min={1}
-          value={layer.style.size.max}
           onchange={onMaxSizeChange}
+          value={layer.style.size.max}
         />
       </div>
     </div>

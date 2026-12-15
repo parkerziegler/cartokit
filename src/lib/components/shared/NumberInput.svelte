@@ -55,18 +55,18 @@
 </script>
 
 <input
-  type="text"
-  inputmode="numeric"
-  pattern="[0-9]*"
-  bind:value
   {id}
-  {disabled}
-  aria-label={ariaLabel}
-  onkeydown={onKeyDown}
-  onchange={onChange}
   class={[
     'field-sizing-content min-w-2 truncate text-right disabled:text-slate-400',
     className
   ]}
+  aria-label={ariaLabel}
+  {disabled}
+  inputmode="numeric"
+  onchange={onChange}
+  onkeydown={onKeyDown}
+  pattern="[0-9]*"
   {size}
+  type="text"
+  bind:value
 />

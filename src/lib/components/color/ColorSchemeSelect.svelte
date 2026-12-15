@@ -81,8 +81,8 @@
   <FieldLabel fieldId="color-scheme">Scheme</FieldLabel>
   <div class="ck-field flex gap-2">
     <button
-      class="palette flex-1"
       id="color-scheme"
+      class="palette flex-1"
       popovertarget="color-scheme-options"
       bind:offsetWidth
     >
@@ -100,32 +100,32 @@
     >
     <Separator class="-my-1.5" />
     <OpacityInput
+      id="fill-opacity-input"
       aria-label="Fill Opacity"
       channel="fill"
-      id="fill-opacity-input"
       {layerId}
       {opacity}
     />
     <ul
-      class="palette-menu -mx-2 max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg open:flex"
       id="color-scheme-options"
+      style="width: calc({offsetWidth}px + 1rem);"
+      class="palette-menu -mx-2 max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg open:flex"
       ontoggle={onToggleOptions}
       popover="auto"
-      style="width: calc({offsetWidth}px + 1rem);"
     >
       {#each schemes as scheme (scheme)}
         <li class="flex">
           <button
+            class="flex-1 p-2 hover:bg-slate-700"
             {@attach focus(() => showOptions && scheme === scale.scheme.id)}
             aria-label={getColorSchemeLabel(scheme)}
-            class="flex-1 p-2 hover:bg-slate-700"
             onclick={() => onClickScheme(scheme)}
             popovertarget="color-scheme-options"
             popovertargetaction="hide"
           >
             <ColorPalette
-              direction={scale.scheme.direction}
               count={scale.type === 'Categorical' ? undefined : scale.steps}
+              direction={scale.scheme.direction}
               {scheme}
             />
           </button>

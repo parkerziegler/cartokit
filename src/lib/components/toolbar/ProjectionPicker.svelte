@@ -50,10 +50,10 @@
     >
       <span class="absolute inset-0 z-10 m-0 h-full w-full opacity-0">
         <input
-          type="checkbox"
           class="absolute inset-0 z-10 m-0 h-full w-full opacity-0"
-          onchange={onToggleGlobe}
           aria-label="Globe"
+          onchange={onToggleGlobe}
+          type="checkbox"
         /></span
       >
       <div

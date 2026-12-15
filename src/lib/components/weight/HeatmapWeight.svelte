@@ -68,8 +68,8 @@
 {#if layer.style.heatmap.weight.type === 'Constant'}
   <div class="flex flex-col gap-2">
     <Select
-      containerClass="flex-1 flex-row items-center [&_div]:flex-1"
       id="heatmap-style-by-select"
+      containerClass="flex-1 flex-row items-center [&_div]:flex-1"
       onchange={onWeightTypeChange}
       options={weightTypeOptions}
       selected={layer.style.heatmap.weight.type}
@@ -85,9 +85,9 @@
           <NumberInput
             id="heatmap-weight-value"
             min={0}
+            onchange={onWeightValueChange}
             step={0.1}
             value={layer.style.heatmap.weight.value}
-            onchange={onWeightValueChange}
           />
         </div>
         <Separator class="-my-1.5 ml-auto" />
@@ -95,9 +95,9 @@
           aria-label="Weight"
           max={5}
           min={0}
+          onchange={onWeightValueChange}
           step={0.1}
           value={layer.style.heatmap.weight.value}
-          onchange={onWeightValueChange}
         />
       </div>
     </div>
@@ -105,19 +105,19 @@
 {:else}
   <div class="flex flex-col gap-2">
     <Select
+      id="heatmap-style-by-select"
       containerClass="flex-1 flex-row items-center [&_div]:flex-1"
-      title="Style by"
+      onchange={onWeightTypeChange}
       options={weightTypeOptions}
       selected={layer.style.heatmap.weight.type}
-      id="heatmap-style-by-select"
-      onchange={onWeightTypeChange}
+      title="Style by"
     />
     <div class="grid grid-cols-[minmax(0,1fr)_min-content_min-content] gap-2">
       <AttributeSelect
-        layerId={layer.id}
         attributeKind="Quantitative"
-        selected={layer.style.heatmap.weight.attribute}
         channel="heatmap-weight"
+        layerId={layer.id}
+        selected={layer.style.heatmap.weight.attribute}
       />
       <div class="flex flex-col gap-2">
         <FieldLabel fieldId="heatmap-weight-min">Min</FieldLabel>
@@ -125,8 +125,8 @@
           <NumberInput
             id="heatmap-weight-min"
             min={0}
-            value={layer.style.heatmap.weight.min}
             onchange={onWeightBoundsMinChange}
+            value={layer.style.heatmap.weight.min}
           />
         </div>
       </div>
@@ -136,8 +136,8 @@
           <NumberInput
             id="heatmap-weight-max"
             min={0}
-            value={layer.style.heatmap.weight.max}
             onchange={onWeightBoundsMaxChange}
+            value={layer.style.heatmap.weight.max}
           />
         </div>
       </div>

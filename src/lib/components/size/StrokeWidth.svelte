@@ -30,8 +30,8 @@
   <NumberInput
     id="stroke-width-input"
     aria-label="Stroke Width"
-    value={width}
     onchange={onStrokeWidthChange}
     size={2}
+    value={width}
   />
 </div>

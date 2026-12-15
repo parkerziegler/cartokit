@@ -87,11 +87,11 @@
 </script>
 
 <div
+  bind:this={contextMenuRef}
   class={[
     'absolute flex w-60 flex-col gap-1.5 overflow-clip rounded bg-slate-900 px-2 py-1.5 text-xs shadow-lg',
     { hidden: !contextMenu.layerId }
   ]}
-  bind:this={contextMenuRef}
   data-testid="context-menu"
 >
   <p class="px-2 py-1.5 text-xs tracking-wider text-slate-300 uppercase">

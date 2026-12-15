@@ -21,8 +21,8 @@
     >
   {/if}
   <ColorRamp
-    ramp={layer.style.heatmap.ramp.id}
     direction={layer.style.heatmap.ramp.direction}
+    ramp={layer.style.heatmap.ramp.id}
   />
   <div class="text-3xs flex justify-between">
     <span>Low</span>

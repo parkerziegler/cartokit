@@ -66,11 +66,11 @@
 </script>
 
 <div
+  bind:this={popupRef}
   class={[
     'absolute flex max-w-64 flex-col gap-2 rounded bg-slate-900 pt-2 pb-1 text-white shadow-lg',
     { hidden: !layerId || !popup[layerId]?.open }
   ]}
-  bind:this={popupRef}
 >
   <p class="px-2 text-xs tracking-wider text-slate-300 uppercase">
     {displayName}

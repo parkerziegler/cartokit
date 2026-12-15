@@ -138,16 +138,16 @@
         >{d3.format(',')(data.length)}
         {pluralize('Feature', data.length)} in Viewport</span
       >
-      <button onclick={onClose} aria-label="Close">
+      <button aria-label="Close" onclick={onClose}>
         <CloseIcon />
       </button>
     </div>
   </div>
   <div
-    class="text-2xs w-full overflow-auto border-t border-slate-400 text-white"
     bind:this={root}
-    onscroll={onScroll}
     style="min-height: {ROW_COUNT * ROW_HEIGHT}px;"
+    class="text-2xs w-full overflow-auto border-t border-slate-400 text-white"
+    onscroll={onScroll}
   >
     <table class="w-full border-collapse">
       <thead>

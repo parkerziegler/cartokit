@@ -37,9 +37,9 @@
 </script>
 
 <div
+  bind:this={ref}
   class="flex flex-col gap-2 overflow-auto rounded-t-sm border-x border-t border-slate-600 p-2"
   transition:slide
-  bind:this={ref}
 >
   {#each chat.dialog as prompt (prompt.id)}
     <div class="max-w-[65%] self-end rounded-sm bg-slate-700 px-2 py-1">

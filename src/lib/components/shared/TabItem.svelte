@@ -50,15 +50,15 @@
   });
 </script>
 
-<li role="presentation" class="flex">
+<li class="flex" role="presentation">
   <button
-    class={['text-nowrap', className(open)]}
-    type="button"
-    onclick={select}
-    role="tab"
     id={title}
+    class={['text-nowrap', className(open)]}
     aria-controls={ctx.panelId}
     aria-selected={open}
+    onclick={select}
+    role="tab"
+    type="button"
   >
     {title}
   </button>

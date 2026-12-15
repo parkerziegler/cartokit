@@ -162,9 +162,9 @@
         '-translate-y-72': $layout.dataVisible
       }
     ]}
-    onclick={toggleSourceVisibility}
-    disabled={!map.value}
     data-testid="source-toggle"
+    disabled={!map.value}
+    onclick={toggleSourceVisibility}
   >
     {$layout.sourceVisible ? 'Hide Source' : 'View Source'}
     <span class="text-slate-400">S</span>
@@ -179,25 +179,25 @@
         'cursor-grabbing': resizing
       }
     ]}
-    onpointerdown={onPointerDown}
-    onpointermove={onPointerMove}
-    onlostpointercapture={onLostPointerCapture}
-    onkeydown={onKeyDown}
-    ondblclick={() => resize(DEFAULT_FRACTION)}
-    role="separator"
-    tabindex="0"
-    aria-label="Resize source viewer"
     aria-controls="source-viewer"
+    aria-label="Resize source viewer"
     aria-orientation="vertical"
-    aria-valuemin={MIN_FRACTION * 100}
     aria-valuemax={MAX_FRACTION * 100}
+    aria-valuemin={MIN_FRACTION * 100}
     aria-valuenow={Math.round(fraction * 100)}
     inert={!$layout.sourceVisible}
+    ondblclick={() => resize(DEFAULT_FRACTION)}
+    onkeydown={onKeyDown}
+    onlostpointercapture={onLostPointerCapture}
+    onpointerdown={onPointerDown}
+    onpointermove={onPointerMove}
+    role="separator"
+    tabindex="0"
   >
-    <svg width="5" height="20" viewBox="0 0 5 20" aria-hidden="true">
-      <circle cx="2" cy="5" r="1" class="fill-slate-400"></circle>
-      <circle cx="2" cy="10" r="1" class="fill-slate-400"></circle>
-      <circle cx="2" cy="15" r="1" class="fill-slate-400"></circle>
+    <svg aria-hidden="true" height="20" viewBox="0 0 5 20" width="5">
+      <circle class="fill-slate-400" cx="2" cy="5" r="1"></circle>
+      <circle class="fill-slate-400" cx="2" cy="10" r="1"></circle>
+      <circle class="fill-slate-400" cx="2" cy="15" r="1"></circle>
     </svg>
   </div>
   <div
@@ -205,35 +205,35 @@
     inert={!$layout.sourceVisible}
   >
     <Tabs
-      bind:activeTab={activeFile}
       bodyClass="flex flex-1 overflow-hidden p-0!"
       containerClass="flex-1 overflow-auto border-t border-slate-600"
-      tablistContainerClass="border-r border-slate-600 py-1"
       tablistClass="ml-1 flex gap-1 overflow-x-auto file-list"
+      tablistContainerClass="border-r border-slate-600 py-1"
+      bind:activeTab={activeFile}
     >
       {#snippet tablistAction()}
         <div class="flex shrink-0 px-0.5">
           <button
             class="size-7 p-1"
-            onclick={onExportClick}
-            aria-label="Export to Vite"
             {@attach tooltip({
               content: 'Export to Vite',
               keybinding: 'V',
               placement: 'bottom'
             })}
+            aria-label="Export to Vite"
+            onclick={onExportClick}
           >
             <ViteIcon />
           </button>
           <button
             class="size-7 p-1 text-white"
-            onclick={() => onCopyClick()}
-            aria-label="Copy Current File"
             {@attach tooltip({
               content: 'Copy Current File',
               keybinding: 'P',
               placement: 'bottom'
             })}
+            aria-label="Copy Current File"
+            onclick={() => onCopyClick()}
           >
             {#if copied}
               <CheckIcon />
@@ -245,14 +245,14 @@
       {/snippet}
       {#each $program as file, i (i)}
         <TabItem
-          title={file.path}
-          defaultOpen={i === 0}
           class={(open) => [
             'rounded-xs px-2 py-1 text-xs transition-all',
             open
               ? 'bg-slate-700 font-semibold text-white'
               : 'bg-slate-800 font-light text-slate-400'
           ]}
+          defaultOpen={i === 0}
+          title={file.path}
         >
           <Program doc={file.text} language={file.language} />
         </TabItem>

@@ -27,11 +27,11 @@
 </script>
 
 <input
-  type="color"
   {id}
-  aria-label={ariaLabel}
   class="h-4 w-4 cursor-pointer appearance-none rounded-sm"
-  bind:value={color}
-  oninput={onInput}
+  aria-label={ariaLabel}
   onchange={onChange}
+  oninput={onInput}
+  type="color"
+  bind:value={color}
 />

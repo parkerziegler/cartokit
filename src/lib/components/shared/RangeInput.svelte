@@ -25,14 +25,14 @@
 </script>
 
 <input
-  type="range"
+  class="flex-1"
+  aria-label={ariaLabel}
   {max}
   {min}
-  {step}
-  aria-label={ariaLabel}
-  bind:value
   onchange={onChange}
-  class="flex-1"
+  {step}
+  type="range"
+  bind:value
 />
 
 <style lang="postcss">

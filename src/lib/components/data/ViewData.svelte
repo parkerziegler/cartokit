@@ -22,13 +22,13 @@
 </script>
 
 <button
+  class={['transition-colors', { 'text-ck-light': $layout.dataVisible }]}
   {@attach tooltip({
     content: 'View Table',
     keybinding: 'T',
     placement: 'bottom'
   })}
   aria-label="View Table"
-  class={['transition-colors', { 'text-ck-light': $layout.dataVisible }]}
   onclick={onViewDataClick}
 >
   <TableIcon />

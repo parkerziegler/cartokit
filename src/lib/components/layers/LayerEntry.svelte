@@ -150,12 +150,12 @@
       layer.layout.visible ? 'display-name--visible' : 'display-name--hidden',
       { 'display-name--selected': layerId.value === layer.id }
     ]}
+    aria-label="{layer.displayName} ({layer.type})"
+    data-testid="layer-entry"
     onclick={onLayerClick}
     onkeydown={onLayerKeyDown}
     role="button"
     tabindex="0"
-    data-testid="layer-entry"
-    aria-label="{layer.displayName} ({layer.type})"
   >
     <div class="flex items-center">
       <span class="shrink-0">
@@ -175,14 +175,14 @@
       </span>
       {#if editingDisplayName}
         <TextInput
-          oninput={onDisplayNameInput}
-          onblur={onDisplayNameInputBlur}
-          onkeydown={onDisplayNameInputKeyDown}
-          value={layer.displayName}
           class="mx-2 w-40 truncate font-sans text-sm font-medium tracking-wider"
-          onclickoutside={onDisplayNameInputClickOutside}
-          selectTextOnRender={true}
           aria-label="Layer Name"
+          onblur={onDisplayNameInputBlur}
+          onclickoutside={onDisplayNameInputClickOutside}
+          oninput={onDisplayNameInput}
+          onkeydown={onDisplayNameInputKeyDown}
+          selectTextOnRender={true}
+          value={layer.displayName}
         />
       {:else}
         <span
@@ -196,10 +196,10 @@
     </div>
     <div class="flex items-center gap-1">
       <button
+        class="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-slate-500 focus:bg-slate-500"
         {@attach tooltip({ content: visibilityLabel })}
         aria-label={visibilityLabel}
         onclick={toggleLayerVisibility}
-        class="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-slate-500 focus:bg-slate-500"
       >
         {#if layer.layout.visible}
           <LayerVisibleIcon />
@@ -208,10 +208,10 @@
         {/if}
       </button>
       <button
+        class="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-slate-500 focus:bg-slate-500"
         {@attach tooltip({ content: tooltipLabel })}
         aria-label={tooltipLabel}
         onclick={toggleLayerTooltip}
-        class="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-slate-500 focus:bg-slate-500"
       >
         {#if layer.layout.tooltip.visible}
           <TooltipIcon />

@@ -35,17 +35,17 @@
 </script>
 
 <input
-  {value}
-  {placeholder}
   {id}
-  aria-label={ariaLabel}
-  {oninput}
-  {onblur}
-  {onkeydown}
   class={[
     'border border-slate-600 bg-slate-900 p-2 placeholder:text-slate-400 hover:border-slate-400 focus-visible:border-slate-400',
     className
   ]}
   {@attach onClickOutside({ callback: onclickoutside })}
   {@attach selectTextOnRender && selectText}
+  aria-label={ariaLabel}
+  {onblur}
+  {oninput}
+  {onkeydown}
+  {placeholder}
+  {value}
 />

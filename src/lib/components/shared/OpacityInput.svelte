@@ -71,8 +71,8 @@
 
 <div class="flex gap-1">
   <input
-    class="field-sizing-content max-w-8 min-w-4 text-right"
     {id}
+    class="field-sizing-content max-w-8 min-w-4 text-right"
     aria-label={ariaLabel}
     onchange={onChange}
     onkeydown={onKeyDown}

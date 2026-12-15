@@ -31,34 +31,34 @@
 </script>
 
 <button
-  onclick={onClick}
   class="cursor-pointer disabled:cursor-not-allowed"
-  data-testid="add-layer-button"
-  aria-label="Add Layer"
-  disabled={!map.value || !db.value}
   {@attach tooltip({
     content: 'Add Layer',
     keybinding: 'L',
     placement: 'right',
     offsetValue: 20
   })}
+  aria-label="Add Layer"
+  data-testid="add-layer-button"
+  disabled={!map.value || !db.value}
+  onclick={onClick}
 >
   <PlusIcon />
 </button>
 <Modal
-  bind:showModal
-  testId="add-layer-modal"
   initialHeight={329}
   initialWidth={542}
+  testId="add-layer-modal"
+  bind:showModal
 >
   {#snippet header()}
     <h2 class="text-xl font-semibold">Add Layer</h2>
   {/snippet}
   <Tabs
-    containerClass="min-h-0"
     bodyClass="min-h-0 overflow-y-auto overflow-x-hidden"
+    containerClass="min-h-0"
   >
-    <TabItem title="From API" defaultOpen>
+    <TabItem defaultOpen title="From API">
       <FromAPI />
     </TabItem>
     <TabItem title="From File">

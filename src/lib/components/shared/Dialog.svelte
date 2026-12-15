@@ -30,27 +30,27 @@
 </script>
 
 <dialog
+  bind:this={dialog}
   class={[
     'overflow-hidden rounded-sm bg-slate-900 font-sans text-white',
     className
   ]}
-  bind:this={dialog}
-  onclose={() => (showDialog = false)}
+  data-testid={testId}
   onclick={(e) => {
     if (e.target === dialog) {
       dialog.close();
     }
   }}
+  onclose={() => (showDialog = false)}
   onkeydown={(e) => {
     if (e.key === 'Escape') {
       dialog.close();
     }
   }}
-  data-testid={testId}
 >
   <div class="flex items-center justify-between px-4 py-2">
     {@render header?.()}
-    <button onclick={() => dialog?.close()} aria-label="Close">
+    <button aria-label="Close" onclick={() => dialog?.close()}>
       <CloseIcon />
     </button>
   </div>

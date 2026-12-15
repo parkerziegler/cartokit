@@ -48,6 +48,6 @@
 </script>
 
 <div class="flex h-4 w-full">
-  <canvas bind:this={canvas} width={colors.length} height={RAMP_HEIGHT}
+  <canvas bind:this={canvas} height={RAMP_HEIGHT} width={colors.length}
   ></canvas>
 </div>

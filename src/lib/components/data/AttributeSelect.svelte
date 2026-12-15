@@ -45,10 +45,10 @@
 </script>
 
 <Select
+  id="{channel}-attribute-select"
+  class="truncate"
+  onchange={onAttributeChange}
   {options}
   {selected}
-  id="{channel}-attribute-select"
   title="Attribute"
-  onchange={onAttributeChange}
-  class="truncate"
 />

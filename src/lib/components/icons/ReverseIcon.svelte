@@ -1,13 +1,13 @@
 <svg
   aria-hidden="true"
-  width="12"
-  height="12"
-  viewBox="0 0 24 24"
   fill="none"
+  height="12"
   stroke="currentColor"
   stroke-linecap="round"
   stroke-linejoin="round"
   stroke-width="2"
+  viewBox="0 0 24 24"
+  width="12"
   xmlns="http://www.w3.org/2000/svg"
 >
   <path d="M19 9.5H5" />

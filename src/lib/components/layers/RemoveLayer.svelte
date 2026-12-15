@@ -68,23 +68,23 @@
 </script>
 
 <button
+  bind:this={ref}
+  class="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-slate-500 focus:bg-slate-500"
   {@attach tooltip({
     content: 'Remove Layer'
   })}
-  bind:this={ref}
-  onclick={onClick}
-  class="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-slate-500 focus:bg-slate-500"
-  data-testid="remove-layer-button"
   aria-label="Remove Layer"
+  data-testid="remove-layer-button"
+  onclick={onClick}
 >
   <MinusIcon />
 </button>
 {#if confirmRemoval}
-  <Portal class="absolute" style="top: {top}px; left: {left + 48}px;">
+  <Portal style="top: {top}px; left: {left + 48}px;" class="absolute">
     <Dialog
-      bind:showDialog={confirmRemoval}
       class="w-80 shadow-lg"
       testId="confirm-remove-layer-dialog"
+      bind:showDialog={confirmRemoval}
     >
       {#snippet header()}
         <p class="font-sans text-sm font-medium tracking-wider">
@@ -101,12 +101,11 @@
             : 'them'} too, or keep the data as needed?
         </p>
         <div class="flex justify-end gap-1 whitespace-nowrap">
-          <Button variant="tiny" onclick={onClickKeepData}>Keep data</Button>
+          <Button onclick={onClickKeepData} variant="tiny">Keep data</Button>
           <Button
-            variant="tiny"
-            onclick={onClickRemoveDependantLayers}
             class="border-oxide-red! bg-red-700 text-white"
-            >Remove {descendants.size + 1} layers</Button
+            onclick={onClickRemoveDependantLayers}
+            variant="tiny">Remove {descendants.size + 1} layers</Button
           >
         </div>
       </div>

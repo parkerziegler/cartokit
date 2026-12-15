@@ -91,15 +91,15 @@
 <form class="flex w-lg flex-col gap-4" onsubmit={onSubmit}>
   <div class="flex flex-col gap-2">
     <FieldLabel fieldId="from-file-input">File</FieldLabel>
-    <FileInput id="from-file-input" onfilechange={onFileUpload} {file} />
+    <FileInput id="from-file-input" {file} onfilechange={onFileUpload} />
   </div>
   <div class="flex flex-col gap-2">
     <FieldLabel fieldId="Display Name">Display Name</FieldLabel>
     <TextInput
-      oninput={onDisplayNameInput}
-      value={displayName}
       id="Display Name"
+      oninput={onDisplayNameInput}
       placeholder="(e.g., Earthquakes)"
+      value={displayName}
     />
   </div>
   {#if error}
@@ -111,7 +111,7 @@
   {/if}
   <Button
     class="self-end"
-    loading={dataLoading}
-    disabled={!file || !displayName}>Add</Button
+    disabled={!file || !displayName}
+    loading={dataLoading}>Add</Button
   >
 </form>

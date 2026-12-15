@@ -1,15 +1,15 @@
 <svg
+  class="pointer-events-none"
   aria-hidden="true"
-  width="20"
+  fill="none"
   height="20"
   viewBox="0 0 24 24"
-  fill="none"
-  class="pointer-events-none"
+  width="20"
   xmlns="http://www.w3.org/2000/svg"
 >
   <path
-    d="M10.2459 10.2459L10.7952 11.7563L13.7952 20.0063L14.4666 21.8529L15.1964 20.0285L16.2739 17.3346L19.4697 20.5303L20.5303 19.4697L17.3346 16.2739L20.0285 15.1964L21.8529 14.4666L20.0063 13.7952L11.7563 10.7952L10.2459 10.2459ZM17.6471 14.5334L16.1194 15.1445C15.6747 15.3224 15.3224 15.6747 15.1445 16.1194L14.5334 17.6471L12.7541 12.7541L17.6471 14.5334Z"
     clip-rule="evenodd"
+    d="M10.2459 10.2459L10.7952 11.7563L13.7952 20.0063L14.4666 21.8529L15.1964 20.0285L16.2739 17.3346L19.4697 20.5303L20.5303 19.4697L17.3346 16.2739L20.0285 15.1964L21.8529 14.4666L20.0063 13.7952L11.7563 10.7952L10.2459 10.2459ZM17.6471 14.5334L16.1194 15.1445C15.6747 15.3224 15.3224 15.6747 15.1445 16.1194L14.5334 17.6471L12.7541 12.7541L17.6471 14.5334Z"
     fill="currentColor"
     fill-rule="evenodd"
   />
@@ -22,64 +22,64 @@
     stroke="currentColor"
     stroke-linecap="round"
     x1="3.5"
-    y1="4.5"
     x2="5.5"
+    y1="4.5"
     y2="4.5"
   />
   <line
     stroke="currentColor"
     stroke-linecap="round"
     x1="7.5"
-    y1="4.5"
     x2="10.5"
+    y1="4.5"
     y2="4.5"
   />
   <line
     stroke="currentColor"
     stroke-linecap="round"
     x1="3.5"
-    y1="6.5"
     x2="5.5"
+    y1="6.5"
     y2="6.5"
   />
   <line
     stroke="currentColor"
     stroke-linecap="round"
     x1="7.5"
-    y1="6.5"
     x2="10.5"
+    y1="6.5"
     y2="6.5"
   />
   <line
     stroke="currentColor"
     stroke-linecap="round"
     x1="3.5"
-    y1="8.5"
     x2="5.5"
+    y1="8.5"
     y2="8.5"
   />
   <line
     stroke="currentColor"
     stroke-linecap="round"
     x1="7.5"
-    y1="8.5"
     x2="10.5"
+    y1="8.5"
     y2="8.5"
   />
   <line
     stroke="currentColor"
     stroke-linecap="round"
     x1="3.5"
+    x2="5.5"
     y1="10.5"
-    x2="5.5"
     y2="10.5"
   />
   <line
     stroke="currentColor"
     stroke-linecap="round"
     x1="7.5"
-    y1="10.5"
     x2="8.5"
+    y1="10.5"
     y2="10.5"
   />
   <path

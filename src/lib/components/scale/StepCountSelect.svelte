@@ -37,9 +37,9 @@
 </script>
 
 <Select
+  id="fill-step-count-select"
+  onchange={onStepCountChange}
   {options}
   selected={scale.steps}
   title="Steps"
-  id="fill-step-count-select"
-  onchange={onStepCountChange}
 />

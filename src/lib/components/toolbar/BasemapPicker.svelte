@@ -94,15 +94,15 @@
 </script>
 
 <button
-  class="group relative"
   bind:this={picker}
-  onclick={onClick}
-  aria-label="Switch basemap"
+  class="group relative"
   {@attach tooltip({
     content: 'Basemap',
     keybinding: 'B',
     offsetValue: 12
   })}
+  aria-label="Switch basemap"
+  onclick={onClick}
 >
   <div
     id="inset-{mapStyles[0]}"
@@ -117,16 +117,16 @@
     class="absolute! inset-0 h-10 w-10 rounded-sm border border-white transition-transform group-hover:-translate-x-2 group-hover:-rotate-12"
   ></div>
 </button>
-<Modal bind:showModal initialWidth={672} initialHeight={277}>
+<Modal initialHeight={277} initialWidth={672} bind:showModal>
   {#snippet header()}
     <h2 class="text-xl font-semibold">Select Basemap</h2>
   {/snippet}
   <Tabs
-    containerClass="min-h-0"
     bodyClass="min-h-0 overflow-y-auto overflow-x-hidden"
+    containerClass="min-h-0"
   >
     {#each providers as provider, i (provider)}
-      <TabItem title={provider} defaultOpen={i === 0}
+      <TabItem defaultOpen={i === 0} title={provider}
         ><BasemapGrid {provider} /></TabItem
       >
     {/each}

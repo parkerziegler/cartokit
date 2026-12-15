@@ -64,8 +64,8 @@
 {#snippet adjustBreaks()}
   <button
     {@attach tooltip({ content: 'Adjust Breaks' })}
-    onclick={showBreaksEditor}
     aria-label="Adjust Breaks"
+    onclick={showBreaksEditor}
     transition:slide|global={{ axis: 'x' }}
   >
     <MoreIcon />
@@ -73,8 +73,8 @@
 {/snippet}
 
 <Select
-  action={scale.type === 'Manual' ? adjustBreaks : undefined}
   id="fill-classification-method-select"
+  action={scale.type === 'Manual' ? adjustBreaks : undefined}
   onchange={onClassificationMethodChange}
   {options}
   selected={scale.type}
@@ -89,11 +89,11 @@
       }
     ]}
   >
-    <Dialog bind:showDialog={displayBreaksEditor} class="w-70">
+    <Dialog class="w-70" bind:showDialog={displayBreaksEditor}>
       {#snippet header()}
         <p class="font-sans text-sm font-medium tracking-wider">Set steps</p>
       {/snippet}
-      <StepsEditor {layerId} {attribute} {scale} />
+      <StepsEditor {attribute} {layerId} {scale} />
     </Dialog>
   </Portal>
 {/if}

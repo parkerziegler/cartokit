@@ -150,7 +150,6 @@
 </script>
 
 <button
-  onclick={onClickActionPicker}
   class={[
     'text-ck-light action-picker relative -my-2 flex h-7 items-center gap-1',
     {
@@ -158,8 +157,9 @@
     }
   ]}
   {@attach onClickOutside({ callback: onClickOutsideActionPicker })}
-  data-testid="action-picker-button"
   aria-label="cartokit Menu"
+  data-testid="action-picker-button"
+  onclick={onClickActionPicker}
 >
   <CartokitIcon />
   <ChevronIcon />
@@ -186,11 +186,11 @@
         class="-mx-2 flex items-center justify-between px-2 py-1 text-sm text-white hover:bg-slate-700"
         >Upload Map
         <input
-          type="file"
-          class="sr-only"
-          bind:files
           bind:this={fileInput}
+          class="sr-only"
           accept=".json"
+          type="file"
+          bind:files
         />
         <div class="flex items-baseline gap-1 text-xs">
           <Key>⇧</Key>
