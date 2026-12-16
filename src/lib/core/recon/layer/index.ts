@@ -32,9 +32,9 @@ export async function reconLayerDiffs(
 
       // Add the source to the map.
       switch (layer.source.type) {
+        case 'flatgeobuf':
         case 'geojson':
         case 'geoparquet':
-        case 'flatgeobuf':
         case 'table': {
           const geojson = await readTableAsGeoJSON(
             db.value!.conn,

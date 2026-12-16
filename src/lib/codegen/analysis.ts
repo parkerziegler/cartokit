@@ -45,9 +45,7 @@ export function isPMTilesRequired(
 function isDuckDBRequired(ir: CartoKitIR): boolean {
   return Object.values(ir.layers).some(
     (layer) =>
-      (layer.source.type === 'geoparquet' ||
-        layer.source.type === 'flatgeobuf' ||
-        layer.source.type === 'table') &&
+      ['flatgeobuf', 'geoparquet', 'table'].includes(layer.source.type) &&
       isLayerDataRequired(ir, layer.id)
   );
 }
@@ -72,8 +70,8 @@ export function isLayerFileRegistrationRequired(
   }
 
   switch (layer.source.type) {
-    case 'geoparquet':
     case 'flatgeobuf':
+    case 'geoparquet':
       return isLayerDataRequired(ir, layer.id);
     case 'geojson':
       return hasDescendantsRequiringData(ir, layer.id);

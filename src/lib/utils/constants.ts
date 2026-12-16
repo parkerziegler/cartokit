@@ -8,9 +8,9 @@ export const DEFAULT_STROKE_WIDTH = 1;
 export const DEFAULT_STROKE_OPACITY = 1;
 export const DEFAULT_METHOD = (sourceType: CartoKitSource['type']) => {
   switch (sourceType) {
+    case 'flatgeobuf':
     case 'geojson':
     case 'geoparquet':
-    case 'flatgeobuf':
     case 'table':
       return 'Quantile';
     case 'pmtiles':

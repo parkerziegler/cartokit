@@ -334,11 +334,11 @@ test.describe('download-code', () => {
 
   // DuckDB reads both formats into a table, so the generated app registers
   // the uploaded file and queries it rather than adding it as a URL.
-  for (const [format, fixture] of [
+  for (const [format, file] of [
     ['GeoParquet', 'all/earthquakes.parquet'],
     ['FlatGeobuf', 'all/earthquakes.fgb']
   ] as const) {
-    test(`should export a Vite project that renders the same ${format} map as cartokit`, async ({
+    test(`should export a Vite project that renders the same map as cartokit using a ${format} source`, async ({
       browser,
       page
     }) => {
@@ -349,7 +349,7 @@ test.describe('download-code', () => {
       await openCartokit(page);
 
       // Build a proportional symbol map of earthquakes, sized by magnitude.
-      await addLayerFromFile(page, fixture, 'Earthquakes');
+      await addLayerFromFile(page, file, 'Earthquakes');
 
       await page
         .locator('#layer-type-select')

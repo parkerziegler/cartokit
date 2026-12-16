@@ -269,13 +269,13 @@ interface LayerTooltipVisibilityDiff extends LayerDiff {
 interface AddLayerDiff extends LayerDiff {
   type: 'add-layer';
   payload:
+    | (Pick<CartoKitFlatGeobufSource, 'type' | 'location'> & {
+        displayName: string;
+      })
     | (Pick<CartoKitGeoJSONSource, 'type' | 'location'> & {
         displayName: string;
       })
     | (Pick<CartoKitGeoParquetSource, 'type' | 'location'> & {
-        displayName: string;
-      })
-    | (Pick<CartoKitFlatGeobufSource, 'type' | 'location'> & {
         displayName: string;
       })
     | (Pick<CartoKitPMTilesSource, 'type' | 'location'> & {

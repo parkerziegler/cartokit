@@ -65,11 +65,7 @@ export interface CategoricalAttributeEntry {
 export type AttributeEntry =
   QuantitativeAttributeEntry | CategoricalAttributeEntry;
 
-/**
- * Represents a catalog entry for a {@link CartoKitLayer} whose data is stored in
- * DuckDB: a GeoJSON, GeoParquet, or FlatGeobuf source, or a layer derived from
- * another layer's table.
- */
+/** Represents the base fields for a {@link CartoKitLayer} stored in DuckDB. */
 export interface DuckDBCatalogEntry {
   /** The type of the layer's source. */
   type: Exclude<CartoKitSource['type'], 'pmtiles'>;

@@ -50,8 +50,8 @@ async function deriveGeometryType({
   geometryColumn
 }: DeriveGeometryTypeParams): Promise<Geometry['type']> {
   switch (source.type) {
-    case 'geojson':
     case 'flatgeobuf':
+    case 'geojson':
     case 'table':
       return await getGeoJSONGeometryType(conn, layerId, geometryColumn);
     case 'geoparquet':
@@ -145,9 +145,9 @@ export async function buildCatalog(
   const catalog: Catalog = {};
 
   switch (source.type) {
+    case 'flatgeobuf':
     case 'geojson':
     case 'geoparquet':
-    case 'flatgeobuf':
     case 'table': {
       if (!conn) {
         throw new Error(

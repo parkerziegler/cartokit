@@ -46,6 +46,20 @@ export async function patchLayerDiffs(
       let source: CartoKitSource;
 
       switch (diff.payload.type) {
+        case 'flatgeobuf':
+        case 'geojson':
+        case 'geoparquet':
+          source = {
+            type: diff.payload.type,
+            location: diff.payload.location,
+            table: await createTable({
+              db: db.value!.db,
+              conn: db.value!.conn,
+              layerId: diff.layerId,
+              location: diff.payload.location
+            })
+          };
+          break;
         case 'pmtiles': {
           const pmtiles = new CartoKitPMTiles(diff.payload.location.url);
 
@@ -63,20 +77,6 @@ export async function patchLayerDiffs(
           };
           break;
         }
-        case 'geojson':
-        case 'geoparquet':
-        case 'flatgeobuf':
-          source = {
-            type: diff.payload.type,
-            location: diff.payload.location,
-            table: await createTable({
-              db: db.value!.db,
-              conn: db.value!.conn,
-              layerId: diff.layerId,
-              location: diff.payload.location
-            })
-          };
-          break;
         case 'table':
           source = {
             type: 'table',
@@ -158,17 +158,6 @@ export async function patchLayerDiffs(
 
       // Derive the inverse diff prior to applying the patch.
       switch (layer.source.type) {
-        case 'pmtiles':
-          inverse = {
-            type: 'add-layer',
-            layerId: diff.layerId,
-            payload: {
-              type: 'pmtiles',
-              displayName: layer.displayName,
-              location: layer.source.location
-            }
-          };
-          break;
         case 'geojson':
         case 'geoparquet':
         case 'flatgeobuf':
@@ -181,6 +170,18 @@ export async function patchLayerDiffs(
               displayName: layer.displayName
             }
           };
+          break;
+        case 'pmtiles':
+          inverse = {
+            type: 'add-layer',
+            layerId: diff.layerId,
+            payload: {
+              type: 'pmtiles',
+              displayName: layer.displayName,
+              location: layer.source.location
+            }
+          };
+          break;
       }
 
       // If using a hard delete strategy, drop the layer's table and delete it.

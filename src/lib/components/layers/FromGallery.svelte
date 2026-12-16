@@ -50,12 +50,12 @@
 
   function formatToDisplay(format: GalleryItem['format']) {
     switch (format) {
+      case 'flatgeobuf':
+        return 'FlatGeobuf';
       case 'geojson':
         return 'GeoJSON';
       case 'geoparquet':
         return 'GeoParquet';
-      case 'flatgeobuf':
-        return 'FlatGeobuf';
       case 'pmtiles':
         return 'PMTiles';
     }

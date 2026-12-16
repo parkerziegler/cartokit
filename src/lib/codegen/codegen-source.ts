@@ -10,7 +10,6 @@ import type {
   CartoKitGeoJSONSource,
   CartoKitGeoParquetSource,
   CartoKitPMTilesSource,
-  CartoKitSource,
   CartoKitTableSource
 } from '#lib/types/source.ts';
 import {
@@ -26,16 +25,16 @@ import { hasDescendantsRequiringData } from '#lib/utils/ir.ts';
  * Get the name a source's data is read under in generated code: its URL, or the
  * name of its uploaded file.
  *
- * @param source A {@link CartoKitGeoJSONSource}, {@link CartoKitGeoParquetSource},
- * or {@link CartoKitFlatGeobufSource}.
- * @returns The URL or file name.
+ * @param source A {@link CartoKitFlatGeobufSource},
+ * {@link CartoKitGeoJSONSource}, or {@link CartoKitGeoParquetSource}.
+ * @returns The URL or file name of the source.
  */
 function codegenSourceName({
   location
-}: Exclude<
-  CartoKitSource,
-  CartoKitPMTilesSource | CartoKitTableSource
->): string {
+}:
+  | CartoKitFlatGeobufSource
+  | CartoKitGeoJSONSource
+  | CartoKitGeoParquetSource): string {
   return location.type === 'api' ? location.url : location.file.name;
 }
 
@@ -47,7 +46,6 @@ function codegenSourceName({
  */
 export function codegenDuckDBFileRegistrations(ir: CartoKitIR): string {
   const promises = Object.values(ir.layers).flatMap((layer) => {
-    // Check the location type here, too, to narrow it to a file upload.
     if (
       layer.source.location.type === 'file' &&
       isLayerFileRegistrationRequired(ir, layer)
@@ -188,14 +186,13 @@ function codegenGeoJSONSource({
 }
 
 /**
- * Generate a program fragment for a source DuckDB reads from a GeoParquet or
- * FlatGeobuf file: create the layer's table from the file, then add it to the
- * map as a GeoJSON source.
+ * Generate a program fragment for a {@link CartoKitFlatGeobufSource} or a
+ * {@link CartoKitGeoParquetSource}.
  *
  * @param params The {@link CodegenSourceParams}.
  * @param params.ir The {@link CartoKitIR}.
- * @param params.source A {@link CartoKitGeoParquetSource} or
- * {@link CartoKitFlatGeobufSource}.
+ * @param params.source A {@link CartoKitFlatGeobufSource} or a
+ * {@link CartoKitGeoParquetSource}.
  * @param params.layerId The layer id.
  * @param params.dataIdent The identifier the layer's data is bound to in
  * generated code.
@@ -206,7 +203,7 @@ function codegenDuckDBFileSource({
   source,
   layerId,
   dataIdent
-}: CodegenSourceParams<CartoKitGeoParquetSource | CartoKitFlatGeobufSource>) {
+}: CodegenSourceParams<CartoKitFlatGeobufSource | CartoKitGeoParquetSource>) {
   return codegenDuckDBSource({
     ir,
     createStatement: formatSQL(
@@ -296,19 +293,19 @@ export function codegenSource(
   const dataIdent = camelCase(layer.displayName);
 
   switch (layer.source.type) {
-    case 'geojson':
-      return codegenGeoJSONSource({
-        ir,
-        source: layer.source,
-        layerId: layer.id
-      });
-    case 'geoparquet':
     case 'flatgeobuf':
+    case 'geoparquet':
       return codegenDuckDBFileSource({
         ir,
         source: layer.source,
         layerId: layer.id,
         dataIdent
+      });
+    case 'geojson':
+      return codegenGeoJSONSource({
+        ir,
+        source: layer.source,
+        layerId: layer.id
       });
     case 'table':
       return codegenTableSource({
