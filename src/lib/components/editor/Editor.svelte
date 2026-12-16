@@ -7,7 +7,6 @@
   import ViteIcon from '#lib/components/icons/ViteIcon.svelte';
   import TabItem from '#lib/components/shared/TabItem.svelte';
   import Tabs from '#lib/components/shared/Tabs.svelte';
-  import { db } from '#lib/state/db.svelte.ts';
   import { map } from '#lib/state/map.svelte.ts';
   import { ir } from '#lib/stores/ir.ts';
   import { layout } from '#lib/stores/layout.ts';
@@ -78,12 +77,7 @@
     const { zipProject } = await import('#lib/utils/zip.ts');
 
     downloadBlob(
-      await zipProject({
-        ir: $ir,
-        files: $program,
-        rootDir: PROJECT_NAME,
-        dbState: db.value!
-      }),
+      await zipProject($ir, $program, PROJECT_NAME),
       `${PROJECT_NAME}.zip`
     );
   }
