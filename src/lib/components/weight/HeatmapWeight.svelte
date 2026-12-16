@@ -20,15 +20,11 @@
     { value: 'Quantitative', label: 'Range' }
   ];
 
-  async function onWeightTypeChange(
-    event: Event & { currentTarget: EventTarget & HTMLSelectElement }
-  ) {
+  async function onWeightBoundsMaxChange(value: number) {
     const diff: CartoKitDiff = {
-      type: 'heatmap-weight-type',
+      type: 'heatmap-weight-max',
       layerId: layer.id,
-      payload: {
-        weightType: event.currentTarget.value as 'Constant' | 'Quantitative'
-      }
+      payload: { max: value }
     };
 
     await applyDiff(diff);
@@ -44,11 +40,15 @@
     await applyDiff(diff);
   }
 
-  async function onWeightBoundsMaxChange(value: number) {
+  async function onWeightTypeChange(
+    event: Event & { currentTarget: EventTarget & HTMLSelectElement }
+  ) {
     const diff: CartoKitDiff = {
-      type: 'heatmap-weight-max',
+      type: 'heatmap-weight-type',
       layerId: layer.id,
-      payload: { max: value }
+      payload: {
+        weightType: event.currentTarget.value as 'Constant' | 'Quantitative'
+      }
     };
 
     await applyDiff(diff);
@@ -69,7 +69,8 @@
   <div class="flex flex-col gap-2">
     <Select
       id="heatmap-style-by-select"
-      containerClass="flex-1 flex-row items-center [&_div]:flex-1"
+      containerClass="flex-1 flex-row items-center"
+      fieldClass="flex-1"
       onchange={onWeightTypeChange}
       options={weightTypeOptions}
       selected={layer.style.heatmap.weight.type}
@@ -92,7 +93,7 @@
         </div>
         <Separator class="-my-1.5 ml-auto" />
         <RangeInput
-          aria-label="Weight"
+          aria-label="Heatmap Weight"
           max={5}
           min={0}
           onchange={onWeightValueChange}
@@ -106,7 +107,8 @@
   <div class="flex flex-col gap-2">
     <Select
       id="heatmap-style-by-select"
-      containerClass="flex-1 flex-row items-center [&_div]:flex-1"
+      containerClass="flex-1 flex-row items-center"
+      fieldClass="flex-1"
       onchange={onWeightTypeChange}
       options={weightTypeOptions}
       selected={layer.style.heatmap.weight.type}

@@ -9,7 +9,7 @@
 
   let {
     'aria-label': ariaLabel,
-    color = $bindable(),
+    color,
     id,
     onchange,
     oninput
@@ -33,5 +33,5 @@
   onchange={onChange}
   oninput={onInput}
   type="color"
-  bind:value={color}
+  value={color}
 />

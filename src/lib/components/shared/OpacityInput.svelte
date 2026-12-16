@@ -57,11 +57,9 @@
     if (step) {
       // Stop the caret jumping to the start or end of the field.
       event.preventDefault();
-      console.log('Increment: ', increment(percent, step));
       const result = Percent.safeParse(increment(percent, step));
 
       if (result.success) {
-        console.log('Result: ', result.data);
         opacity = percentToDecimal(result.data);
         await applyOpacityChange(opacity);
       }

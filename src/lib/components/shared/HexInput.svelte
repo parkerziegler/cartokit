@@ -8,15 +8,10 @@
     onchange: (color: string) => void;
   }
 
-  let {
-    'aria-label': ariaLabel,
-    color = $bindable(),
-    id,
-    onchange
-  }: Props = $props();
+  let { 'aria-label': ariaLabel, color, id, onchange }: Props = $props();
 
   // Three or six hex digits, with or without a leading #.
-  const hexColor = z.string().regex(/^#?(?:[0-9a-f]{3}){1,2}$/i);
+  const HexColor = z.string().regex(/^#?(?:[0-9a-f]{3}){1,2}$/i);
 
   // Color inputs only accept #rrggbb, so expand shorthand like #f00.
   function toColor(value: string) {
@@ -28,13 +23,15 @@
   function onChange(event: Event & { currentTarget: HTMLInputElement }) {
     const input = event.currentTarget;
 
-    if (z.validate(hexColor, input.value)) {
-      color = toColor(input.value);
-      onchange(color);
+    if (!z.validate(HexColor, input.value)) {
+      // Restore the last valid color.
+      input.value = color;
+      return;
     }
 
-    // Show the normalized color, or restore the last valid one.
-    input.value = color;
+    // Show the normalized color.
+    input.value = toColor(input.value);
+    onchange(input.value);
   }
 </script>
 

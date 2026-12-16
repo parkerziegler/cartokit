@@ -50,7 +50,7 @@
 </MenuItem>
 <MenuItem title="Stroke">
   {#if layer.style.stroke.visible}
-    <div class="flex items-end gap-2">
+    <div class="flex gap-2">
       <ConstantColorControl
         channel="stroke"
         color={layer.style.stroke.color}

@@ -5,11 +5,9 @@
   import MoreIcon from '#lib/components/icons/MoreIcon.svelte';
   import StepsEditor from '#lib/components/scale/StepsEditor.svelte';
   import Dialog from '#lib/components/shared/Dialog.svelte';
-  import Portal from '#lib/components/shared/Portal.svelte';
   import Select from '#lib/components/shared/Select.svelte';
   import { applyDiff, type CartoKitDiff } from '#lib/core/diff/index.ts';
   import { ir } from '#lib/stores/ir.ts';
-  import { layout } from '#lib/stores/layout.ts';
   import type { QuantitativeColorScale } from '#lib/types/index.ts';
   import { SOURCE_TYPES_TO_CLASSIFICATION_METHODS } from '#lib/utils/classification.ts';
 
@@ -75,25 +73,34 @@
 <Select
   id="fill-classification-method-select"
   action={scale.type === 'Manual' ? adjustBreaks : undefined}
+  fieldClass="classification-method-select"
   onchange={onClassificationMethodChange}
   {options}
   selected={scale.type}
   title="Method"
 />
 {#if scale.type === 'Manual'}
-  <Portal
-    class={[
-      'ease-cubic-out fixed top-80 right-148 transition-transform duration-400',
-      {
-        '-translate-x-(--source-width)': $layout.sourceVisible
-      }
-    ]}
+  <Dialog
+    class="steps-editor ease-cubic-out fixed mr-27.5 w-60 duration-400"
+    bind:showDialog={displayBreaksEditor}
   >
-    <Dialog class="w-70" bind:showDialog={displayBreaksEditor}>
-      {#snippet header()}
-        <p class="font-sans text-sm font-medium tracking-wider">Set steps</p>
-      {/snippet}
-      <StepsEditor {attribute} {layerId} {scale} />
-    </Dialog>
-  </Portal>
+    {#snippet header()}
+      <p class="font-sans text-sm font-medium tracking-wider">Set steps</p>
+    {/snippet}
+    <StepsEditor {attribute} {layerId} {scale} />
+  </Dialog>
 {/if}
+
+<style lang="postcss">
+  @reference 'tailwindcss';
+
+  :global(.classification-method-select) {
+    anchor-name: --classification-method-select;
+  }
+
+  :global(.steps-editor) {
+    position-anchor: --classification-method-select;
+    top: anchor(top);
+    right: anchor(left);
+  }
+</style>

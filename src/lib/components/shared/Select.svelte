@@ -19,6 +19,7 @@
     title?: string;
     class?: string;
     containerClass?: string;
+    fieldClass?: string;
   }
 
   let ref = $state<HTMLSelectElement | HTMLDivElement>();
@@ -32,7 +33,8 @@
     options = [],
     title = '',
     class: className = '',
-    containerClass = ''
+    containerClass = '',
+    fieldClass = ''
   }: Props = $props();
 
   export function getBoundingClientRect() {
@@ -41,7 +43,7 @@
 </script>
 
 {#snippet Select(options: Option<T>[])}
-  <div class="ck-field flex h-7.5 gap-0.5">
+  <div class={['ck-field flex h-7.5 gap-0.5', fieldClass]}>
     <select
       {id}
       class={['flex-1', className]}

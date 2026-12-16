@@ -123,19 +123,21 @@
 
 <div
   class={[
-    'ease-cubic-out z-10 flex flex-col overflow-hidden bg-slate-900 font-mono',
+    'ease-cubic-out z-10 flex flex-col overflow-hidden bg-slate-900 font-sans',
     className
   ]}
   in:slide={{ axis: 'y' }}
   out:slide={{ axis: 'y' }}
 >
-  <div class="flex justify-between bg-slate-700 px-3 py-2 text-xs text-white">
-    <span>
+  <div
+    class="flex items-baseline justify-between bg-slate-700 px-3 py-2 text-white"
+  >
+    <span class="text-sm font-medium tracking-wider">
       {tableName}
     </span>
     <div class="flex gap-4">
-      <span
-        >{d3.format(',')(data.length)}
+      <span class="text-xs text-slate-200">
+        {d3.format(',')(data.length)}
         {pluralize('Feature', data.length)} in Viewport</span
       >
       <button aria-label="Close" onclick={onClose}>
@@ -146,7 +148,7 @@
   <div
     bind:this={root}
     style="min-height: {ROW_COUNT * ROW_HEIGHT}px;"
-    class="text-2xs w-full overflow-auto border-t border-slate-400 text-white"
+    class="w-full overflow-auto border-t border-slate-600 text-xs text-white"
     onscroll={onScroll}
   >
     <table class="w-full border-collapse">
@@ -155,7 +157,7 @@
           {#each columns as col (col)}
             <th
               class={[
-                'relative bg-slate-900 px-4 py-2 text-left font-semibold text-slate-400 hover:cursor-pointer',
+                'relative bg-slate-900 px-4 py-2 text-left font-medium text-slate-400 hover:cursor-pointer',
                 {
                   'sort-desc': sort.col === col && sort.desc,
                   'sort-asc': sort.col === col && !sort.desc
@@ -171,7 +173,7 @@
         {#each materializedRows as materializedRow, i (i)}
           <tr
             class={[
-              'cursor-pointer border-b border-dotted border-slate-400',
+              'cursor-pointer border-b border-slate-600',
               isEqual(selectedRow?.properties, materializedRow.properties)
                 ? 'bg-slate-700 hover:bg-slate-800'
                 : 'hover:bg-slate-800'

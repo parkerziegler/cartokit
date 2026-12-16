@@ -12,7 +12,7 @@
 </script>
 
 <MenuItem title="Stroke">
-  <div class="flex items-end gap-2">
+  <div class="flex gap-2">
     <ConstantColorControl
       channel="stroke"
       color={layer.style.stroke.color}

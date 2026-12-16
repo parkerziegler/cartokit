@@ -31,8 +31,9 @@
     await applyDiff(diff);
   }
 
-  function onColorInput(color: string) {
-    previewColor(channel, layerId, layerType, color);
+  function onColorInput(value: string) {
+    color = value;
+    previewColor(channel, layerId, layerType, value);
   }
 
   function previewColor(
@@ -73,15 +74,15 @@
   <ColorInput
     id="{channel}-color-color-input"
     aria-label="{label} Color"
+    {color}
     onchange={onColorChange}
     oninput={onColorInput}
-    bind:color
   />
   <HexInput
     id="{channel}-color-text-input"
     aria-label="{label} Hex Color"
+    {color}
     onchange={onColorChange}
-    bind:color
   />
   <Separator class="-my-1.5 ml-auto" />
   <OpacityInput

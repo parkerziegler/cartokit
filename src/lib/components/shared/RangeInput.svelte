@@ -32,7 +32,7 @@
   onchange={onChange}
   {step}
   type="range"
-  bind:value
+  {value}
 />
 
 <style lang="postcss">

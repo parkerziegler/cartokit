@@ -85,7 +85,7 @@
   <!-- Isolate clicks to prevent them from selecting the parent layer entry. -->
   <div
     style="position-anchor: {anchorName};"
-    class="confirm-removal overflow-visible bg-transparent"
+    class="confirm-removal inset-auto ml-5 overflow-visible bg-transparent"
     {@attach isolateEvents(['click'])}
     {@attach showPopover}
     popover="manual"
@@ -109,7 +109,7 @@
             ? 'it'
             : 'them'} too, or keep the data as needed?
         </p>
-        <div class="flex justify-end gap-1 whitespace-nowrap">
+        <div class="flex justify-end gap-2 whitespace-nowrap">
           <Button onclick={onClickKeepData} variant="tiny">Keep data</Button>
           <Button
             class="border-oxide-red! bg-red-700 text-white"
@@ -126,8 +126,6 @@
   @reference 'tailwindcss';
 
   .confirm-removal {
-    @apply inset-auto ml-5;
-
     position-area: span-end end;
     position-try-fallbacks: flip-block;
   }

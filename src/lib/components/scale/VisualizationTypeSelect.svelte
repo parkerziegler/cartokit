@@ -64,7 +64,8 @@
 
 <Select
   id="style-by-select"
-  containerClass="flex-1 flex-row items-center [&_div]:flex-1"
+  containerClass="flex-1 flex-row items-center"
+  fieldClass="flex-1"
   onchange={onVisualizationTypeChange}
   {options}
   selected={visualizationType}
