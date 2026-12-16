@@ -87,7 +87,7 @@
   >
     <div class="flex shrink-0 items-center justify-between p-4">
       {@render header?.()}
-      <button aria-label="Close" onclick={() => dialog?.close()}>
+      <button aria-label="Close" onclick={() => dialog.close()}>
         <CloseIcon />
       </button>
     </div>

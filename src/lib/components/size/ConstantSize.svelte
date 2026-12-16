@@ -6,12 +6,12 @@
   import { applyDiff, type CartoKitDiff } from '#lib/core/diff/index.ts';
 
   interface Props {
-    label: string;
+    'aria-label': string;
     layerId: string;
     size: number;
   }
 
-  let { label, layerId, size }: Props = $props();
+  let { 'aria-label': ariaLabel, layerId, size }: Props = $props();
 
   async function onSizeChange(value: number) {
     const diff: CartoKitDiff = {
@@ -32,7 +32,7 @@
       <CirclesIcon />
     </div>
     <NumberInput
-      aria-label={label}
+      aria-label={ariaLabel}
       min={1}
       onchange={onSizeChange}
       value={size}
@@ -40,7 +40,7 @@
   </div>
   <Separator class="-my-1.5 ml-auto" />
   <RangeInput
-    aria-label={label}
+    aria-label={ariaLabel}
     max={250}
     min={1}
     onchange={onSizeChange}

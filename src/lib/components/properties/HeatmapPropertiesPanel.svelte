@@ -14,7 +14,7 @@
 
 <MenuItem title="Radius">
   <ConstantSize
-    label="Radius"
+    aria-label="Heatmap Radius"
     layerId={layer.id}
     size={layer.style.heatmap.radius}
   />

@@ -45,10 +45,10 @@
   />
   <div class="flex items-center gap-2">
     <div class="flex flex-col gap-2">
-      <FieldLabel fieldId="min-radius">Min</FieldLabel>
+      <FieldLabel fieldId="min-size">Min</FieldLabel>
       <div class="ck-field">
         <NumberInput
-          id="min-radius"
+          id="min-size"
           min={1}
           onchange={onMinSizeChange}
           value={layer.style.size.min}
@@ -56,10 +56,10 @@
       </div>
     </div>
     <div class="flex flex-col gap-2">
-      <FieldLabel fieldId="max-radius">Max</FieldLabel>
+      <FieldLabel fieldId="max-size">Max</FieldLabel>
       <div class="ck-field">
         <NumberInput
-          id="max-radius"
+          id="max-size"
           min={1}
           onchange={onMaxSizeChange}
           value={layer.style.size.max}

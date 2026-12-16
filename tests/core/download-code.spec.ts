@@ -351,8 +351,8 @@ test.describe('download-code', () => {
     await page.locator('#size-attribute-select').selectOption('mag');
 
     for (const [id, size] of [
-      ['min-radius', 2],
-      ['max-radius', 16]
+      ['min-size', 2],
+      ['max-size', 16]
     ] as const) {
       const input = page.locator(`#${id}`);
 

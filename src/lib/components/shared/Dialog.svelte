@@ -4,19 +4,19 @@
   import CloseIcon from '#lib/components/icons/CloseIcon.svelte';
 
   interface Props {
-    class?: string;
-    showDialog?: boolean;
-    header?: Snippet;
-    testId?: string;
     children: Snippet;
+    class?: string;
+    header?: Snippet;
+    showDialog?: boolean;
+    testId?: string;
   }
 
   let {
+    children,
     class: className,
-    showDialog = $bindable(false),
     header,
-    testId = '',
-    children
+    showDialog = $bindable(false),
+    testId = ''
   }: Props = $props();
   let dialog: HTMLDialogElement;
 
@@ -50,7 +50,7 @@
 >
   <div class="flex items-center justify-between px-4 py-2">
     {@render header?.()}
-    <button aria-label="Close" onclick={() => dialog?.close()}>
+    <button aria-label="Close" onclick={() => dialog.close()}>
       <CloseIcon />
     </button>
   </div>

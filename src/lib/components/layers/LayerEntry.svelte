@@ -40,48 +40,8 @@
   // svelte-ignore state_referenced_locally
   let lastCommittedDisplayName = $state(layer.displayName);
 
-  async function toggleLayerVisibility() {
-    const diff: CartoKitDiff = {
-      type: 'layer-visibility',
-      layerId: layer.id,
-      payload: {
-        visible: !layer.layout.visible
-      }
-    };
-
-    await applyDiff(diff);
-  }
-
-  async function toggleLayerTooltip() {
-    const diff: CartoKitDiff = {
-      type: 'layer-tooltip-visibility',
-      layerId: layer.id,
-      payload: {
-        visible: !layer.layout.tooltip.visible
-      }
-    };
-
-    await applyDiff(diff);
-  }
-
-  function onLayerKeyDown(
-    event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }
-  ) {
-    if (event.key === 'Enter') {
-      onLayerClick(event);
-    }
-  }
-
   function onDisplayNameDoubleClick() {
     editingDisplayName = true;
-  }
-
-  function onDisplayNameKeyDown(
-    event: KeyboardEvent & { currentTarget: EventTarget & HTMLSpanElement }
-  ) {
-    if (event.key === 'Enter') {
-      editingDisplayName = true;
-    }
   }
 
   async function onDisplayNameInput(
@@ -96,6 +56,16 @@
     };
 
     await applyDiff(diff);
+  }
+
+  function onDisplayNameInputBlur() {
+    editingDisplayName = false;
+    lastCommittedDisplayName = layer.displayName;
+  }
+
+  function onDisplayNameInputClickOutside() {
+    editingDisplayName = false;
+    lastCommittedDisplayName = layer.displayName;
   }
 
   async function onDisplayNameInputKeyDown(
@@ -119,14 +89,12 @@
     }
   }
 
-  function onDisplayNameInputBlur() {
-    editingDisplayName = false;
-    lastCommittedDisplayName = layer.displayName;
-  }
-
-  function onDisplayNameInputClickOutside() {
-    editingDisplayName = false;
-    lastCommittedDisplayName = layer.displayName;
+  function onDisplayNameKeyDown(
+    event: KeyboardEvent & { currentTarget: EventTarget & HTMLSpanElement }
+  ) {
+    if (event.key === 'Enter') {
+      editingDisplayName = true;
+    }
   }
 
   function onLayerClick(
@@ -140,6 +108,38 @@
     }
 
     layerId.value = layer.id;
+  }
+
+  function onLayerKeyDown(
+    event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }
+  ) {
+    if (event.key === 'Enter') {
+      onLayerClick(event);
+    }
+  }
+
+  async function toggleLayerVisibility() {
+    const diff: CartoKitDiff = {
+      type: 'layer-visibility',
+      layerId: layer.id,
+      payload: {
+        visible: !layer.layout.visible
+      }
+    };
+
+    await applyDiff(diff);
+  }
+
+  async function toggleLayerTooltipVisibility() {
+    const diff: CartoKitDiff = {
+      type: 'layer-tooltip-visibility',
+      layerId: layer.id,
+      payload: {
+        visible: !layer.layout.tooltip.visible
+      }
+    };
+
+    await applyDiff(diff);
   }
 </script>
 
@@ -211,7 +211,7 @@
         class="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-slate-500 focus:bg-slate-500"
         {@attach tooltip({ content: tooltipLabel })}
         aria-label={tooltipLabel}
-        onclick={toggleLayerTooltip}
+        onclick={toggleLayerTooltipVisibility}
       >
         {#if layer.layout.tooltip.visible}
           <TooltipIcon />

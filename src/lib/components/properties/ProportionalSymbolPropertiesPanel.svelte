@@ -1,6 +1,6 @@
 <script lang="ts">
-  import ChannelModifier from '#lib/components/color/ChannelModifier.svelte';
   import CategoricalColorControl from '#lib/components/color/CategoricalColorControl.svelte';
+  import ChannelModifier from '#lib/components/color/ChannelModifier.svelte';
   import ConstantColorControl from '#lib/components/color/ConstantColorControl.svelte';
   import RangeColorControl from '#lib/components/color/RangeColorControl.svelte';
   import VisualizationTypeSelect from '#lib/components/scale/VisualizationTypeSelect.svelte';

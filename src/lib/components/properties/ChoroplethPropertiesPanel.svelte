@@ -1,12 +1,12 @@
 <script lang="ts">
-  import ChannelModifier from '#lib/components/color/ChannelModifier.svelte';
   import CategoricalColorControl from '#lib/components/color/CategoricalColorControl.svelte';
+  import ChannelModifier from '#lib/components/color/ChannelModifier.svelte';
   import ConstantColorControl from '#lib/components/color/ConstantColorControl.svelte';
+  import RangeColorControl from '#lib/components/color/RangeColorControl.svelte';
   import VisualizationTypeSelect from '#lib/components/scale/VisualizationTypeSelect.svelte';
   import MenuItem from '#lib/components/shared/MenuItem.svelte';
   import StrokeWidth from '#lib/components/size/StrokeWidth.svelte';
   import type { CartoKitChoroplethLayer } from '#lib/types/index.ts';
-  import RangeColorControl from '../color/RangeColorControl.svelte';
 
   interface Props {
     layer: CartoKitChoroplethLayer;

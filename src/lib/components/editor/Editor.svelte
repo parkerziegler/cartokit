@@ -58,29 +58,6 @@
     };
   });
 
-  function toggleSourceVisibility() {
-    layout.update((layout) => {
-      layout.sourceVisible = !layout.sourceVisible;
-
-      return layout;
-    });
-  }
-
-  async function onExportClick() {
-    // Lazy-load the zip module so fflate stays out of the main bundle.
-    const { zipProject } = await import('#lib/utils/zip.ts');
-
-    downloadBlob(
-      await zipProject({
-        ir: $ir,
-        files: $program,
-        rootDir: PROJECT_NAME,
-        dbState: db.value!
-      }),
-      `${PROJECT_NAME}.zip`
-    );
-  }
-
   async function onCopyClick() {
     if (copyTimeoutId) {
       window.clearTimeout(copyTimeoutId);
@@ -96,29 +73,19 @@
     }, 2000);
   }
 
-  function resize(next: number) {
-    fraction = Math.max(MIN_FRACTION, Math.min(next, MAX_FRACTION));
-  }
+  async function onExportClick() {
+    // Lazy-load the zip module so fflate stays out of the main bundle.
+    const { zipProject } = await import('#lib/utils/zip.ts');
 
-  function onPointerDown(e: PointerEvent & { currentTarget: HTMLDivElement }) {
-    // Only start resizing with the primary pointer button.
-    if (e.button !== 0) return;
-
-    resizing = true;
-    document.documentElement.dataset.resizing = '';
-
-    e.currentTarget.setPointerCapture(e.pointerId);
-  }
-
-  function onPointerMove(e: PointerEvent & { currentTarget: HTMLDivElement }) {
-    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-
-    resize((innerWidth - e.clientX) / innerWidth);
-  }
-
-  function onLostPointerCapture() {
-    resizing = false;
-    delete document.documentElement.dataset.resizing;
+    downloadBlob(
+      await zipProject({
+        ir: $ir,
+        files: $program,
+        rootDir: PROJECT_NAME,
+        dbState: db.value!
+      }),
+      `${PROJECT_NAME}.zip`
+    );
   }
 
   // Keyboard interaction follows the ARIA APG Window Splitter pattern.
@@ -144,6 +111,39 @@
     }
 
     e.preventDefault();
+  }
+
+  function onLostPointerCapture() {
+    resizing = false;
+    delete document.documentElement.dataset.resizing;
+  }
+
+  function onPointerDown(e: PointerEvent & { currentTarget: HTMLDivElement }) {
+    // Only start resizing with the primary pointer button.
+    if (e.button !== 0) return;
+
+    resizing = true;
+    document.documentElement.dataset.resizing = '';
+
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function onPointerMove(e: PointerEvent & { currentTarget: HTMLDivElement }) {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+
+    resize((innerWidth - e.clientX) / innerWidth);
+  }
+
+  function resize(next: number) {
+    fraction = Math.max(MIN_FRACTION, Math.min(next, MAX_FRACTION));
+  }
+
+  function toggleSourceVisibility() {
+    layout.update((layout) => {
+      layout.sourceVisible = !layout.sourceVisible;
+
+      return layout;
+    });
   }
 </script>
 
@@ -194,10 +194,16 @@
     role="separator"
     tabindex="0"
   >
-    <svg aria-hidden="true" height="20" viewBox="0 0 5 20" width="5">
-      <circle class="fill-slate-400" cx="2" cy="5" r="1"></circle>
-      <circle class="fill-slate-400" cx="2" cy="10" r="1"></circle>
-      <circle class="fill-slate-400" cx="2" cy="15" r="1"></circle>
+    <svg
+      class="fill-slate-400"
+      aria-hidden="true"
+      height="20"
+      viewBox="0 0 5 20"
+      width="5"
+    >
+      <circle cx="2" cy="5" r="1"></circle>
+      <circle cx="2" cy="10" r="1"></circle>
+      <circle cx="2" cy="15" r="1"></circle>
     </svg>
   </div>
   <div

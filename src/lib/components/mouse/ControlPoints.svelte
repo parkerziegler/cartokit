@@ -31,7 +31,6 @@
     return source.type === 'table' ? source.table : undefined;
   });
   const bufferDistance = $derived.by(() => {
-    console.log({ layerId, layers: $ir.layers });
     const { source } = $ir.layers[layerId];
 
     return source.type === 'table' &&

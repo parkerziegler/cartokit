@@ -1,9 +1,9 @@
 <script lang="ts">
+  import { isolateEvents } from '#lib/attachments/isolate-events.ts';
   import { tooltip } from '#lib/attachments/tooltip.ts';
   import MinusIcon from '#lib/components/icons/MinusIcon.svelte';
   import Button from '#lib/components/shared/Button.svelte';
   import Dialog from '#lib/components/shared/Dialog.svelte';
-  import Portal from '#lib/components/shared/Portal.svelte';
   import {
     applyDiff,
     type CartoKitDiff,
@@ -21,12 +21,10 @@
 
   let { layer }: Props = $props();
 
-  let ref: HTMLButtonElement | null = $state(null);
-  let confirmRemoval = $state(false);
-  let { left, top } = $derived.by(
-    () => ref?.getBoundingClientRect() ?? new DOMRect(0, 0, 0, 0)
-  );
+  let anchorName = $derived(`--remove-layer-${layer.id}`);
   let descendants = $derived(getTransitiveLayerDescendants($ir, layer.id));
+
+  let confirmRemoval = $state(false);
 
   async function onClick() {
     if (descendants.size > 0) {
@@ -65,10 +63,14 @@
       contextMenu.layerId = '';
     }
   }
+
+  function showPopover(element: HTMLElement) {
+    element.showPopover();
+  }
 </script>
 
 <button
-  bind:this={ref}
+  style="anchor-name: {anchorName};"
   class="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-slate-500 focus:bg-slate-500"
   {@attach tooltip({
     content: 'Remove Layer'
@@ -80,9 +82,16 @@
   <MinusIcon />
 </button>
 {#if confirmRemoval}
-  <Portal style="top: {top}px; left: {left + 48}px;" class="absolute">
+  <!-- Isolate clicks to prevent them from selecting the parent layer entry. -->
+  <div
+    style="position-anchor: {anchorName};"
+    class="confirm-removal overflow-visible bg-transparent"
+    {@attach isolateEvents(['click'])}
+    {@attach showPopover}
+    popover="manual"
+  >
     <Dialog
-      class="w-80 shadow-lg"
+      class="static w-80 shadow-lg"
       testId="confirm-remove-layer-dialog"
       bind:showDialog={confirmRemoval}
     >
@@ -110,5 +119,16 @@
         </div>
       </div>
     </Dialog>
-  </Portal>
+  </div>
 {/if}
+
+<style lang="postcss">
+  @reference 'tailwindcss';
+
+  .confirm-removal {
+    @apply inset-auto ml-5;
+
+    position-area: span-end end;
+    position-try-fallbacks: flip-block;
+  }
+</style>
