@@ -53,16 +53,16 @@
       tablistContainerClass
     ]}
   >
-    <ul role="tablist" class={['flex-1', tablistClass]}>
+    <ul class={['flex-1', tablistClass]} role="tablist">
       {@render children()}
     </ul>
     {@render tablistAction?.()}
   </div>
   <div
     id={ctx.panelId}
-    role="tabpanel"
-    aria-labelledby={ctx.selectedTab?.id}
     class={['p-4', bodyClass]}
+    aria-labelledby={ctx.selectedTab?.id}
+    role="tabpanel"
   >
     {@render ctx.selectedTab?.snippet?.()}
   </div>

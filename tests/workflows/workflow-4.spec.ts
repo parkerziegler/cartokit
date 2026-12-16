@@ -101,7 +101,7 @@ test('workflow-4', async ({ page }) => {
   await page.locator('#fill-step-count-select').selectOption('8');
 
   // Set the layer's Color Scheme to RdYlBu.
-  await page.locator('#color-scheme').getByRole('button').click();
+  await page.locator('#color-scheme').click();
   await page.locator('li:nth-child(25)').getByRole('button').click();
 
   // Set the layer's Method to Manual.

@@ -60,7 +60,7 @@ test.describe('download-map', () => {
       .locator('#fill-attribute-select')
       .selectOption('years_2080_2099');
 
-    await page.locator('#color-scheme').getByRole('button').click();
+    await page.locator('#color-scheme').click();
     await page.locator('li:nth-child(20)').getByRole('button').click(); //
   });
 

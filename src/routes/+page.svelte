@@ -181,6 +181,7 @@
 
 <main class="absolute inset-0 overflow-hidden dark:bg-black">
   <div
+    id="map"
     class={[
       'maplibregl-map relative h-full w-full',
       {
@@ -188,7 +189,6 @@
         'compact-x': $layout.sourceVisible
       }
     ]}
-    id="map"
   >
     <Menu class="absolute top-4 left-4 z-10 max-w-sm overflow-auto">
       <MenuTitle class="mr-4">
@@ -201,7 +201,7 @@
     </Menu>
     {#if map}
       {#if layerId.value}
-        <PropertiesMenu {map} layer={$ir.layers[layerId.value]} />
+        <PropertiesMenu layer={$ir.layers[layerId.value]} {map} />
       {/if}
       <Toolbar {map} />
     {/if}

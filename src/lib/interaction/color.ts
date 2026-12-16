@@ -2,17 +2,19 @@ import * as d3 from 'd3';
 import { zip } from 'lodash-es';
 import type { ExpressionSpecification } from 'maplibre-gl';
 
-import type {
-  ConstantStyle,
-  CategoricalStyle,
-  QuantitativeStyle,
-  HeatmapStyle
-} from '#lib/types/index.ts';
-import type { QuantitativeAttributeEntry } from '#lib/types/catalog.ts';
-import { DEFAULT_FILL } from '#lib/utils/constants.ts';
-import { materializeColorRamp } from '#lib/utils/color/ramp.ts';
-import { materializeColorScheme } from '#lib/utils/color/scheme.ts';
 import { catalog } from '#lib/state/catalog.svelte.ts';
+import type { QuantitativeAttributeEntry } from '#lib/types/catalog.ts';
+import type {
+  CategoricalStyle,
+  ConstantStyle,
+  HeatmapStyle,
+  QuantitativeStyle
+} from '#lib/types/index.ts';
+import {
+  materializeColorRamp,
+  materializeColorScheme
+} from '#lib/utils/color.ts';
+import { DEFAULT_FILL } from '#lib/utils/constants.ts';
 
 /**
  * Derive a MapLibre GL JS expression for a choropleth color scale.

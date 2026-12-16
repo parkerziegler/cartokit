@@ -26,14 +26,6 @@ export async function reconHeatmapDiffs(
       );
       break;
     }
-    case 'heatmap-radius': {
-      map.value!.setPaintProperty(
-        diff.layerId,
-        'heatmap-radius',
-        diff.payload.radius
-      );
-      break;
-    }
     case 'heatmap-ramp':
     case 'heatmap-ramp-direction': {
       const layer = targetIR.layers[diff.layerId] as CartoKitHeatmapLayer;

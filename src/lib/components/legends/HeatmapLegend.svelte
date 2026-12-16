@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ColorRamp from '#lib/components/channel/shared/ColorRamp.svelte';
+  import ColorRamp from '#lib/components/color/ColorRamp.svelte';
   import type { CartoKitHeatmapLayer } from '#lib/types/index.ts';
 
   interface Props {
@@ -21,8 +21,8 @@
     >
   {/if}
   <ColorRamp
-    ramp={layer.style.heatmap.ramp.id}
     direction={layer.style.heatmap.ramp.direction}
+    ramp={layer.style.heatmap.ramp.id}
   />
   <div class="text-3xs flex justify-between">
     <span>Low</span>

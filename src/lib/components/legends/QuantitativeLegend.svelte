@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ColorRamp from '#lib/components/channel/shared/ColorRamp.svelte';
+  import ColorRamp from '#lib/components/color/ColorRamp.svelte';
   import { catalog } from '#lib/state/catalog.svelte.ts';
   import type {
     ConstantStroke,
@@ -7,7 +7,7 @@
     QuantitativeFill
   } from '#lib/types/index.ts';
   import type { QuantitativeAttributeEntry } from '#lib/types/catalog.ts';
-  import { materializeColorScheme } from '#lib/utils/color/scheme.ts';
+  import { materializeColorScheme } from '#lib/utils/color.ts';
 
   interface Props {
     fill: QuantitativeFill;
@@ -40,8 +40,8 @@
     <p class="font-semibold">{fill.attribute} →</p>
     <div class="flex flex-col gap-2">
       <ColorRamp
-        ramp={fill.scale.interpolator.id}
         direction={fill.scale.interpolator.direction}
+        ramp={fill.scale.interpolator.id}
       />
       <div class="text-3xs flex justify-between font-mono">
         <span>{min.toFixed(2)}</span>
@@ -57,30 +57,30 @@
         {#each colors as color (color)}
           <li>
             {#if layerType === 'Choropleth'}
-              <svg viewBox="0 0 32 16" width="32" height="16">
+              <svg height="16" viewBox="0 0 32 16" width="32">
                 <rect
-                  x="0"
-                  y="0"
-                  width="32"
-                  height="16"
                   fill={color}
                   fill-opacity={fill.opacity}
+                  height="16"
                   stroke={stroke.visible ? stroke.color : 'none'}
-                  stroke-width={stroke.visible ? stroke.width : 0}
                   stroke-opacity={stroke.visible ? stroke.opacity : 0}
+                  stroke-width={stroke.visible ? stroke.width : 0}
+                  width="32"
+                  x="0"
+                  y="0"
                 />
               </svg>
             {:else if layerType === 'Proportional Symbol' || layerType === 'Point'}
-              <svg viewBox="0 0 16 16" width="16" height="16">
+              <svg height="16" viewBox="0 0 16 16" width="16">
                 <circle
-                  r="7"
                   cx="8"
                   cy="8"
                   fill={color}
                   fill-opacity={fill.opacity}
+                  r="7"
                   stroke={stroke.visible ? stroke.color : 'none'}
-                  stroke-width={stroke.visible ? stroke.width : 0}
                   stroke-opacity={stroke.visible ? stroke.opacity : 0}
+                  stroke-width={stroke.visible ? stroke.width : 0}
                 />
               </svg>
             {/if}

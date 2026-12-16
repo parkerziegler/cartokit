@@ -6,6 +6,12 @@
   import { layout } from '#lib/stores/layout.ts';
   import { registerKeybinding } from '#lib/utils/keybinding.ts';
 
+  onMount(() => {
+    const deregisterKeybinding = registerKeybinding('t', onViewDataClick);
+
+    return deregisterKeybinding;
+  });
+
   function onViewDataClick() {
     layout.update((layout) => {
       layout.dataVisible = !layout.dataVisible;
@@ -13,22 +19,17 @@
       return layout;
     });
   }
-
-  onMount(() => {
-    const deregisterKeybinding = registerKeybinding('t', onViewDataClick);
-
-    return deregisterKeybinding;
-  });
 </script>
 
 <button
   class={['transition-colors', { 'text-ck-light': $layout.dataVisible }]}
-  onclick={onViewDataClick}
   {@attach tooltip({
     content: 'View Table',
     keybinding: 'T',
     placement: 'bottom'
   })}
+  aria-label="View Table"
+  onclick={onViewDataClick}
 >
   <TableIcon />
 </button>

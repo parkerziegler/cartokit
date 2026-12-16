@@ -1,7 +1,7 @@
 <script lang="ts">
-  import OpacityInput from '#lib/components/color/OpacityInput.svelte';
-  import StrokePicker from '#lib/components/color/StrokePicker.svelte';
+  import ConstantColorControl from '#lib/components/color/ConstantColorControl.svelte';
   import MenuItem from '#lib/components/shared/MenuItem.svelte';
+  import StrokeWidth from '#lib/components/size/StrokeWidth.svelte';
   import type { CartoKitLineLayer } from '#lib/types/index.ts';
 
   interface Props {
@@ -12,10 +12,14 @@
 </script>
 
 <MenuItem title="Stroke">
-  <StrokePicker layerId={layer.id} stroke={layer.style.stroke} />
-  <OpacityInput
-    layerId={layer.id}
-    channel="stroke"
-    style={layer.style.stroke}
-  />
+  <div class="flex gap-2">
+    <ConstantColorControl
+      channel="stroke"
+      color={layer.style.stroke.color}
+      layerId={layer.id}
+      layerType={layer.type}
+      opacity={layer.style.stroke.opacity}
+    />
+    <StrokeWidth layerId={layer.id} width={layer.style.stroke.width} />
+  </div>
 </MenuItem>

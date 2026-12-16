@@ -1,20 +1,24 @@
 <script lang="ts">
+  import { startCase } from 'lodash-es';
+
   import { tooltip } from '#lib/attachments/tooltip.ts';
   import MinusIcon from '#lib/components/icons/MinusIcon.svelte';
   import PlusIcon from '#lib/components/icons/PlusIcon.svelte';
   import { applyDiff, type CartoKitDiff } from '#lib/core/diff/index.ts';
-  import type { ConstantStroke } from '#lib/types/index.ts';
 
   interface Props {
+    channel: 'fill' | 'stroke';
     layerId: string;
-    stroke: ConstantStroke;
+    visible: boolean;
   }
 
-  let { layerId, stroke }: Props = $props();
+  let { channel, layerId, visible }: Props = $props();
 
-  async function onRemoveStroke() {
+  let label = $derived(startCase(channel));
+
+  async function onAdd() {
     const diff: CartoKitDiff = {
-      type: 'remove-stroke' as const,
+      type: `add-${channel}`,
       layerId,
       payload: {}
     };
@@ -22,9 +26,9 @@
     await applyDiff(diff);
   }
 
-  async function onAddStroke() {
+  async function onRemove() {
     const diff: CartoKitDiff = {
-      type: 'add-stroke' as const,
+      type: `remove-${channel}`,
       layerId,
       payload: {}
     };
@@ -33,25 +37,21 @@
   }
 </script>
 
-{#if stroke.visible}
+{#if visible}
   <button
-    onclick={onRemoveStroke}
-    data-testid="remove-stroke-button"
-    aria-label="Remove stroke"
-    {@attach tooltip({
-      content: 'Remove Stroke'
-    })}
+    {@attach tooltip({ content: `Remove ${label}` })}
+    aria-label="Remove {channel}"
+    data-testid="remove-{channel}-button"
+    onclick={onRemove}
   >
     <MinusIcon />
   </button>
 {:else}
   <button
-    onclick={onAddStroke}
-    data-testid="add-stroke-button"
-    aria-label="Add stroke"
-    {@attach tooltip({
-      content: 'Add Stroke'
-    })}
+    {@attach tooltip({ content: `Add ${label}` })}
+    aria-label="Add {channel}"
+    data-testid="add-{channel}-button"
+    onclick={onAdd}
   >
     <PlusIcon />
   </button>

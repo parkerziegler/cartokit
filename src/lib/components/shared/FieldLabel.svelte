@@ -10,6 +10,6 @@
 </script>
 
 <label
-  class="font-sans text-sm text-slate-400 underline decoration-dotted underline-offset-4"
+  class="text-2xs font-sans text-slate-400 underline decoration-dotted underline-offset-4"
   for={fieldId}>{@render children()}</label
 >

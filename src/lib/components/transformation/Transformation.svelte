@@ -220,10 +220,10 @@
 </script>
 
 <li
+  bind:this={ref}
   class="flex flex-col transition-colors hover:bg-slate-800"
   onmouseenter={onMouseEnter}
   onmouseleave={onMouseLeave}
-  bind:this={ref}
 >
   <div class="flex gap-1.5 rounded-sm px-2 py-1.5 text-white">
     <button class="flex flex-1 justify-between" onclick={onClick}
@@ -240,9 +240,10 @@
     {#if Object.keys(transformation.args).length > 0}
       <button
         {@attach tooltip({ content: 'Adjust Parameters' })}
+        aria-label="Adjust Parameters"
         onclick={onClickParams}
       >
-        <ChevronIcon height={10} width={10} rotate={editingParams ? 180 : 0} />
+        <ChevronIcon height={10} rotate={editingParams ? 180 : 0} width={10} />
       </button>
     {/if}
   </div>

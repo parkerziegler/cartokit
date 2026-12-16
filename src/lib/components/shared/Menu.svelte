@@ -23,10 +23,10 @@
 </script>
 
 <div
+  bind:this={ref}
   {id}
   class={['menu rounded bg-slate-900 shadow-lg', className]}
   {@attach onClickOutside({ callback: onclickoutsidemenu })}
-  bind:this={ref}
 >
   {@render children()}
 </div>

@@ -61,24 +61,24 @@
 </script>
 
 <dialog
+  bind:this={dialog}
+  style="height: {offsetHeightTween.current}px; width: {offsetWidthTween.current}px;"
   class={[
     'overflow-hidden rounded-sm bg-slate-900 font-sans text-white',
     className
   ]}
-  bind:this={dialog}
-  onclose={() => (showModal = false)}
+  data-testid={testId}
   onclick={(e) => {
     if (e.target === dialog) {
       dialog.close();
     }
   }}
+  onclose={() => (showModal = false)}
   onkeydown={(e) => {
     if (e.key === 'Escape') {
       dialog.close();
     }
   }}
-  data-testid={testId}
-  style="height: {offsetHeightTween.current}px; width: {offsetWidthTween.current}px;"
 >
   <div
     class="flex max-h-[inherit] w-fit flex-col"
@@ -87,7 +87,7 @@
   >
     <div class="flex shrink-0 items-center justify-between p-4">
       {@render header?.()}
-      <button onclick={() => dialog?.close()} aria-label="Close">
+      <button aria-label="Close" onclick={() => dialog.close()}>
         <CloseIcon />
       </button>
     </div>

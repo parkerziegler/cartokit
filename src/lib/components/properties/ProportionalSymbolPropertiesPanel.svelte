@@ -1,11 +1,12 @@
 <script lang="ts">
-  import ColorControls from '#lib/components/color/ColorControls.svelte';
-  import FillModifier from '#lib/components/color/FillModifier.svelte';
-  import OpacityInput from '#lib/components/color/OpacityInput.svelte';
-  import StrokeModifier from '#lib/components/color/StrokeModifier.svelte';
-  import StrokePicker from '#lib/components/color/StrokePicker.svelte';
+  import CategoricalColorControl from '#lib/components/color/CategoricalColorControl.svelte';
+  import ChannelModifier from '#lib/components/color/ChannelModifier.svelte';
+  import ConstantColorControl from '#lib/components/color/ConstantColorControl.svelte';
+  import RangeColorControl from '#lib/components/color/RangeColorControl.svelte';
+  import VisualizationTypeSelect from '#lib/components/scale/VisualizationTypeSelect.svelte';
   import MenuItem from '#lib/components/shared/MenuItem.svelte';
-  import SizeControls from '#lib/components/size/SizeControls.svelte';
+  import RangeSize from '#lib/components/size/RangeSize.svelte';
+  import StrokeWidth from '#lib/components/size/StrokeWidth.svelte';
   import type { CartoKitProportionalSymbolLayer } from '#lib/types/index.ts';
 
   interface Props {
@@ -16,30 +17,55 @@
 </script>
 
 <MenuItem title="Size">
-  <SizeControls {layer} />
+  <RangeSize {layer} />
 </MenuItem>
 <MenuItem title="Fill">
   {#if layer.style.fill.visible}
-    <ColorControls
+    <VisualizationTypeSelect
       layerId={layer.id}
-      layerType="Proportional Symbol"
-      fill={layer.style.fill}
+      layerType={layer.type}
+      visualizationType={layer.style.fill.type}
     />
+    {#if layer.style.fill.type === 'Constant'}
+      <ConstantColorControl
+        channel="fill"
+        color={layer.style.fill.color}
+        layerId={layer.id}
+        layerType={layer.type}
+        opacity={layer.style.fill.opacity}
+      />
+    {:else if layer.style.fill.type === 'Quantitative'}
+      <RangeColorControl fill={layer.style.fill} layerId={layer.id} />
+    {:else}
+      <CategoricalColorControl fill={layer.style.fill} layerId={layer.id} />
+    {/if}
   {/if}
   {#snippet action()}
-    <FillModifier layerId={layer.id} fill={layer.style.fill} />
+    <ChannelModifier
+      channel="fill"
+      layerId={layer.id}
+      visible={layer.style.fill.visible}
+    />
   {/snippet}
 </MenuItem>
 <MenuItem title="Stroke">
   {#if layer.style.stroke.visible}
-    <StrokePicker layerId={layer.id} stroke={layer.style.stroke} />
-    <OpacityInput
-      layerId={layer.id}
-      channel="stroke"
-      style={layer.style.stroke}
-    />
+    <div class="flex gap-2">
+      <ConstantColorControl
+        channel="stroke"
+        color={layer.style.stroke.color}
+        layerId={layer.id}
+        layerType={layer.type}
+        opacity={layer.style.stroke.opacity}
+      />
+      <StrokeWidth layerId={layer.id} width={layer.style.stroke.width} />
+    </div>
   {/if}
   {#snippet action()}
-    <StrokeModifier layerId={layer.id} stroke={layer.style.stroke} />
+    <ChannelModifier
+      channel="stroke"
+      layerId={layer.id}
+      visible={layer.style.stroke.visible}
+    />
   {/snippet}
 </MenuItem>

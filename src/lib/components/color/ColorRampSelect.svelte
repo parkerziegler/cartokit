@@ -1,49 +1,36 @@
 <script lang="ts">
-  import { focus } from '#lib/actions/focus.svelte.ts';
-  import { onClickOutside } from '#lib/attachments/on-click-outside.ts';
+  import { focus } from '#lib/attachments/focus.ts';
   import { tooltip } from '#lib/attachments/tooltip.ts';
-  import ColorRamp from '#lib/components/channel/shared/ColorRamp.svelte';
+  import ColorRamp from '#lib/components/color/ColorRamp.svelte';
   import ReverseIcon from '#lib/components/icons/ReverseIcon.svelte';
   import FieldLabel from '#lib/components/shared/FieldLabel.svelte';
-  import Portal from '#lib/components/shared/Portal.svelte';
+  import OpacityInput from '#lib/components/shared/OpacityInput.svelte';
+  import Separator from '#lib/components/shared/Separator.svelte';
   import { applyDiff, type CartoKitDiff } from '#lib/core/diff/index.ts';
   import type {
     QuantitativeColorRamp,
     RampDirection
   } from '#lib/types/color.ts';
-  import { QUANTITATIVE_COLOR_RAMPS } from '#lib/utils/color/ramp.ts';
+  import {
+    getColorRampLabel,
+    QUANTITATIVE_COLOR_RAMPS
+  } from '#lib/utils/color.ts';
 
   interface Props {
+    channel: 'fill' | 'heatmap';
     layerId: string;
-    channel: 'heatmap-color' | 'fill-color';
+    opacity: number;
     ramp: { id: QuantitativeColorRamp; direction: RampDirection };
   }
 
-  let { layerId, channel, ramp }: Props = $props();
+  let { channel, layerId, opacity, ramp }: Props = $props();
 
-  const target = document.getElementById('map') ?? document.body;
-  let trigger: HTMLDivElement;
-
-  let offsetHeight = $state(0);
   let offsetWidth = $state(0);
-  let x = $state(0);
-  let y = $state(0);
   let showOptions = $state(false);
 
-  function onClickCurrentRamp() {
-    showOptions = !showOptions;
-    ({ x, y } = trigger.getBoundingClientRect());
-  }
-
-  function onClickOutsideCurrentRamp() {
-    showOptions = false;
-  }
-
   async function onClickRamp(id: QuantitativeColorRamp) {
-    showOptions = false;
-
     const diff: CartoKitDiff =
-      channel === 'heatmap-color'
+      channel === 'heatmap'
         ? { type: 'heatmap-ramp', layerId, payload: { ramp: id } }
         : { type: 'fill-color-ramp', layerId, payload: { ramp: id } };
 
@@ -55,7 +42,7 @@
       ramp.direction === 'Forward' ? 'Reverse' : 'Forward';
 
     const diff: CartoKitDiff =
-      channel === 'heatmap-color'
+      channel === 'heatmap'
         ? {
             type: 'heatmap-ramp-direction',
             layerId,
@@ -69,53 +56,83 @@
 
     await applyDiff(diff);
   }
+
+  function onToggleOptions(event: ToggleEvent) {
+    showOptions = event.newState === 'open';
+  }
 </script>
 
-<div class="flex items-center gap-2">
-  <FieldLabel fieldId="{channel}-ramp">Ramp</FieldLabel>
-  <div
-    id="{channel}-ramp"
-    class="flex grow items-center"
-    bind:this={trigger}
-    bind:offsetHeight
-    bind:offsetWidth
-  >
+{#snippet Ramp()}
+  <div class="ck-field flex gap-2">
     <button
-      onclick={onClickCurrentRamp}
-      class="flex-1 border border-transparent p-2 focus-within:border-slate-600 hover:border-slate-600"
-      {@attach onClickOutside({ callback: onClickOutsideCurrentRamp })}
+      id="{channel}-ramp"
+      class="ramp flex-1"
+      aria-label="Ramp"
+      popovertarget="{channel}-ramp-options"
+      bind:offsetWidth
     >
-      <ColorRamp ramp={ramp.id} direction={ramp.direction} />
+      <ColorRamp direction={ramp.direction} ramp={ramp.id} />
     </button>
-    {#if showOptions}
-      <Portal
-        {target}
-        class="absolute z-10"
-        style="top: {offsetHeight +
-          y +
-          4}px; left: {x}px; width: {offsetWidth}px;"
-      >
-        <ul
-          class="flex max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg"
-        >
-          {#each QUANTITATIVE_COLOR_RAMPS as colramp (colramp)}
-            <li>
-              <button
-                onclick={() => onClickRamp(colramp)}
-                use:focus={() => colramp === ramp.id}
-                class="w-full p-2 hover:bg-slate-700"
-              >
-                <ColorRamp ramp={colramp} direction={ramp.direction} />
-              </button>
-            </li>
-          {/each}
-        </ul>
-      </Portal>
-    {/if}
+    <button
+      {@attach tooltip({ content: 'Reverse Ramp' })}
+      aria-label="Reverse Ramp"
+      data-testid="{channel}-ramp-reverse-button"
+      onclick={onRampReverse}><ReverseIcon /></button
+    >
+    <Separator class="-my-1.5" />
+    <OpacityInput
+      id="{channel}-opacity"
+      aria-label="{channel} Opacity"
+      {channel}
+      {layerId}
+      {opacity}
+    />
+    <ul
+      id="{channel}-ramp-options"
+      style="width: calc({offsetWidth}px + 1rem);"
+      class="ramp-menu -mx-2 max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg open:flex"
+      ontoggle={onToggleOptions}
+      popover="auto"
+    >
+      {#each QUANTITATIVE_COLOR_RAMPS as colramp (colramp)}
+        <li>
+          <button
+            class="w-full p-2 hover:bg-slate-700"
+            {@attach focus(() => showOptions && colramp === ramp.id)}
+            aria-label={getColorRampLabel(colramp)}
+            onclick={() => onClickRamp(colramp)}
+            popovertarget="{channel}-ramp-options"
+            popovertargetaction="hide"
+          >
+            <ColorRamp direction={ramp.direction} ramp={colramp} />
+          </button>
+        </li>
+      {/each}
+    </ul>
   </div>
-  <button
-    onclick={onRampReverse}
-    data-testid="{channel}-ramp-reverse-button"
-    {@attach tooltip({ content: 'Reverse Ramp' })}><ReverseIcon /></button
-  >
-</div>
+{/snippet}
+
+{#if channel === 'fill'}
+  <div class="flex flex-col gap-2">
+    <FieldLabel fieldId="{channel}-ramp">Ramp</FieldLabel>
+    {@render Ramp()}
+  </div>
+{:else}
+  {@render Ramp()}
+{/if}
+
+<style lang="postcss">
+  @reference 'tailwindcss';
+
+  .ramp {
+    anchor-name: --ramp;
+  }
+
+  .ramp-menu {
+    @apply inset-auto my-2;
+
+    position-anchor: --ramp;
+    position-area: end center;
+    position-try-fallbacks: flip-block;
+  }
+</style>

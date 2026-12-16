@@ -49,9 +49,9 @@
 >
   <div class="flex items-center gap-2">
     <svg
+      height={dimension}
       viewBox="0 0 {dimension} {dimension}"
       width={dimension}
-      height={dimension}
     >
       <circle
         cx={dimension / 2}
@@ -64,17 +64,17 @@
   </div>
   {#if layer.style.fill.visible && layer.style.fill.type === 'Categorical'}
     <CategoricalLegend
-      layerType="Point"
       fill={layer.style.fill}
+      layerType="Point"
       stroke={layer.style.stroke}
       visible={layer.layout.visible}
     />
   {:else if layer.style.fill.visible && layer.style.fill.type === 'Quantitative'}
     <QuantitativeLegend
       fill={layer.style.fill}
-      stroke={layer.style.stroke}
       layerId={layer.id}
       layerType="Point"
+      stroke={layer.style.stroke}
       visible={layer.layout.visible}
     />
   {/if}

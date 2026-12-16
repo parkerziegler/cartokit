@@ -36,31 +36,35 @@
   }
 </script>
 
-<div class="flex flex-col gap-1">
+<div class="grid grid-cols-[minmax(0,1fr)_min-content] gap-2">
   <AttributeSelect
-    layerId={layer.id}
     attributeKind="Quantitative"
-    selected={layer.style.size.attribute}
     channel="size"
+    layerId={layer.id}
+    selected={layer.style.size.attribute}
   />
   <div class="flex items-center gap-2">
-    <FieldLabel fieldId="min">Min</FieldLabel>
-    <NumberInput
-      id="min"
-      min={1}
-      value={layer.style.size.min}
-      onchange={onMinSizeChange}
-      class="w-10"
-    />
-  </div>
-  <div class="flex items-center gap-2">
-    <FieldLabel fieldId="max">Max</FieldLabel>
-    <NumberInput
-      id="max"
-      min={1}
-      value={layer.style.size.max}
-      onchange={onMaxSizeChange}
-      class="w-10"
-    />
+    <div class="flex flex-col gap-2">
+      <FieldLabel fieldId="min-size">Min</FieldLabel>
+      <div class="ck-field">
+        <NumberInput
+          id="min-size"
+          min={1}
+          onchange={onMinSizeChange}
+          value={layer.style.size.min}
+        />
+      </div>
+    </div>
+    <div class="flex flex-col gap-2">
+      <FieldLabel fieldId="max-size">Max</FieldLabel>
+      <div class="ck-field">
+        <NumberInput
+          id="max-size"
+          min={1}
+          onchange={onMaxSizeChange}
+          value={layer.style.size.max}
+        />
+      </div>
+    </div>
   </div>
 </div>

@@ -41,8 +41,9 @@
 </script>
 
 <Select
+  id="source-layer-select"
+  aria-label="Source Layer"
+  onchange={onSourceLayerChange}
   {options}
   selected={source.sourceLayerId}
-  id="source-layer-select"
-  onchange={onSourceLayerChange}
 />

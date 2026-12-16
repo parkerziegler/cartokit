@@ -1,26 +1,31 @@
 <script lang="ts">
+  import { increment } from '#lib/utils/number.ts';
   import { validateRange } from '#lib/utils/validators/range.ts';
 
   interface Props {
-    value: number;
-    onchange: (value: number) => void;
+    'aria-label'?: string;
+    class?: string;
+    disabled?: boolean;
     id?: string;
     min?: number;
     max?: number;
+    onchange: (value: number) => void;
     step?: number;
-    disabled?: boolean;
-    class?: string;
+    size?: number;
+    value: number;
   }
 
   let {
-    value,
-    onchange,
+    'aria-label': ariaLabel,
+    class: className = '',
+    disabled = false,
     id,
     min = -Infinity,
     max = Infinity,
+    onchange,
     step = 1,
-    disabled = false,
-    class: className = ''
+    size,
+    value
   }: Props = $props();
 
   function onChange(
@@ -37,12 +42,12 @@
   ) {
     if (event.key === 'ArrowUp') {
       const input = parseFloat(event.currentTarget.value);
-      value = validateRange(input + step, min, max);
+      value = validateRange(increment(input, step), min, max);
 
       onchange(value);
     } else if (event.key === 'ArrowDown') {
       const input = parseFloat(event.currentTarget.value);
-      value = validateRange(input - step, min, max);
+      value = validateRange(increment(input, -step), min, max);
 
       onchange(value);
     }
@@ -50,24 +55,18 @@
 </script>
 
 <input
-  type="text"
-  inputmode="numeric"
-  pattern="[0-9]*"
-  bind:value
   {id}
-  {disabled}
-  onkeydown={onKeyDown}
-  onchange={onChange}
   class={[
-    'border border-transparent bg-inherit p-2 hover:border-slate-600 focus:border-slate-600',
+    'field-sizing-content min-w-2 truncate text-right disabled:text-slate-400',
     className
   ]}
+  aria-label={ariaLabel}
+  {disabled}
+  inputmode="numeric"
+  onchange={onChange}
+  onkeydown={onKeyDown}
+  pattern="[0-9]*"
+  {size}
+  type="text"
+  bind:value
 />
-
-<style lang="postcss">
-  @reference 'tailwindcss';
-
-  input:disabled {
-    @apply text-slate-400;
-  }
-</style>

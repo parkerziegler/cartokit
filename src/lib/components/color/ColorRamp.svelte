@@ -5,7 +5,7 @@
     QuantitativeColorRamp,
     RampDirection
   } from '#lib/types/color.ts';
-  import { materializeColorRamp } from '#lib/utils/color/ramp.ts';
+  import { materializeColorRamp } from '#lib/utils/color.ts';
 
   interface Props {
     ramp: QuantitativeColorRamp;
@@ -48,6 +48,6 @@
 </script>
 
 <div class="flex h-4 w-full">
-  <canvas bind:this={canvas} width={colors.length} height={RAMP_HEIGHT}
+  <canvas bind:this={canvas} height={RAMP_HEIGHT} width={colors.length}
   ></canvas>
 </div>

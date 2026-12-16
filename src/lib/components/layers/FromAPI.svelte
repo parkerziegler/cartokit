@@ -115,21 +115,21 @@
   <div class="flex flex-col gap-2">
     <FieldLabel fieldId="from-endpoint-input">Endpoint</FieldLabel>
     <TextInput
-      oninput={onEndpointInput}
-      value={endpoint}
       id="from-endpoint-input"
       class="w-full"
+      oninput={onEndpointInput}
       placeholder="(e.g., https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson)"
+      value={endpoint}
     />
   </div>
   <div class="flex flex-col gap-2">
     <FieldLabel fieldId="display-name-input">Display Name</FieldLabel>
     <TextInput
-      oninput={onDisplayNameInput}
-      value={displayName}
       id="display-name-input"
       class="w-full"
+      oninput={onDisplayNameInput}
       placeholder="(e.g., Earthquakes)"
+      value={displayName}
     />
   </div>
   {#if error}
@@ -141,7 +141,7 @@
   {/if}
   <Button
     class="self-end"
-    loading={dataLoading}
-    disabled={!endpoint || !displayName}>Add</Button
+    disabled={!endpoint || !displayName}
+    loading={dataLoading}>Add</Button
   >
 </form>

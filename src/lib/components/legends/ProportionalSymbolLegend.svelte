@@ -59,8 +59,8 @@
   <div class="grid grid-cols-[max-content_1fr] gap-2">
     {#each circles as circle (circle.value)}
       <div
-        class="bg-primary justify-self-center rounded-full border border-white"
         style="width: {2 * circle.size}px; height: {2 * circle.size}px;{style}"
+        class="bg-primary justify-self-center rounded-full border border-white"
       ></div>
       <span class="text-3xs self-center">{circle.value.toFixed(2)}</span>
     {/each}
@@ -68,16 +68,16 @@
   {#if layer.style.fill.visible && layer.style.fill.type === 'Categorical'}
     <CategoricalLegend
       fill={layer.style.fill}
-      stroke={layer.style.stroke}
       layerType="Proportional Symbol"
+      stroke={layer.style.stroke}
       visible={layer.layout.visible}
     />
   {:else if layer.style.fill.visible && layer.style.fill.type === 'Quantitative'}
     <QuantitativeLegend
       fill={layer.style.fill}
-      stroke={layer.style.stroke}
       layerId={layer.id}
       layerType="Proportional Symbol"
+      stroke={layer.style.stroke}
       visible={layer.layout.visible}
     />
   {/if}

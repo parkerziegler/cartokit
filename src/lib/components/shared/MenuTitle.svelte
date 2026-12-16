@@ -13,8 +13,8 @@
 
 {#if action && subtitle}
   <div class="flex flex-col gap-2 p-4 text-white">
-    <div class="flex items-center justify-between">
-      <p class={['font-sans text-lg font-medium tracking-wider', className]}>
+    <div class="flex items-start justify-between">
+      <p class={['font-sans text-base font-medium tracking-wider', className]}>
         {@render children()}
       </p>
       {@render action?.()}

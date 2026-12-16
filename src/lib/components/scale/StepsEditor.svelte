@@ -7,7 +7,7 @@
     QuantitativeColorScale
   } from '#lib/types/index.ts';
   import type { QuantitativeAttributeEntry } from '#lib/types/catalog.ts';
-  import { materializeColorScheme } from '#lib/utils/color/scheme.ts';
+  import { materializeColorScheme } from '#lib/utils/color.ts';
 
   interface Props {
     layerId: string;
@@ -23,50 +23,44 @@
     materializeColorScheme(scale.scheme.id, scale.scheme.direction, scale.steps)
   );
 
-  function onThresholdChange(i: number) {
-    return async function handleThresholdChange(value: number) {
-      const diff: CartoKitDiff = {
-        type: 'fill-step-value',
-        layerId,
-        payload: {
-          step: i,
-          value
-        }
-      };
-
-      await applyDiff(diff);
+  async function onThresholdChange(step: number, value: number) {
+    const diff: CartoKitDiff = {
+      type: 'fill-step-value',
+      layerId,
+      payload: {
+        step,
+        value
+      }
     };
+
+    await applyDiff(diff);
   }
 </script>
 
-<div data-testid="breaks-editor" class="font-mono text-xs">
+<div class="flex flex-col px-4 pb-2 text-xs" data-testid="breaks-editor">
   {#each [min, ...scale.thresholds] as threshold, i (threshold)}
     <div
-      class="grid grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)] gap-x-1 gap-y-2 border-b border-slate-600 last:border-b-0"
+      class="-mx-4 grid grid-cols-[1rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-2 border-b border-slate-600 px-4 py-2 tabular-nums last:border-b-0"
     >
-      <div class="self-center justify-self-center">
-        <span
-          class="inline-block h-4 w-4 rounded-xs"
-          style="background-color: {colors[i]};"
-        ></span>
-      </div>
+      <span style="background-color: {colors[i]};" class="h-4 w-4 rounded-sm"
+      ></span>
       <NumberInput
-        {min}
-        {max}
-        value={scale.thresholds[i - 1] ?? min}
-        step={0.01}
-        class="self-center hover:border-transparent"
+        aria-label="Step {i + 1} Min"
         disabled={i === 0}
-        onchange={onThresholdChange(i - 1)}
+        {max}
+        {min}
+        onchange={(value) => onThresholdChange(i - 1, value)}
+        step={0.01}
+        value={scale.thresholds[i - 1] ?? min}
       />
       <NumberInput
-        {min}
-        {max}
-        value={scale.thresholds[i] ?? max}
-        step={0.01}
-        class="self-center hover:border-transparent"
+        aria-label="Step {i + 1} Max"
         disabled={i === scale.thresholds.length}
-        onchange={onThresholdChange(i)}
+        {max}
+        {min}
+        onchange={(value) => onThresholdChange(i, value)}
+        step={0.01}
+        value={scale.thresholds[i] ?? max}
       />
     </div>
   {/each}

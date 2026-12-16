@@ -4,7 +4,7 @@
     QuantitativeColorScheme,
     SchemeDirection
   } from '#lib/types/color.ts';
-  import { materializeColorScheme } from '#lib/utils/color/scheme.ts';
+  import { materializeColorScheme } from '#lib/utils/color.ts';
 
   interface Props {
     scheme: CategoricalColorScheme | QuantitativeColorScheme;

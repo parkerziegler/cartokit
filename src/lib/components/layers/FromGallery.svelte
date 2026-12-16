@@ -65,12 +65,12 @@
 >
   {#each GALLERY_ITEMS as item (item.id)}
     <button
-      onclick={() => onSelectDataset(item)}
-      disabled={loadingId !== null}
       class={[
         'relative flex flex-col gap-1 rounded-sm border p-2 text-left transition-colors hover:border-slate-400',
         loadingId === item.id ? 'border-slate-400' : 'border-transparent'
       ]}
+      disabled={loadingId !== null}
+      onclick={() => onSelectDataset(item)}
     >
       {#if loadingId === item.id}
         <div class="absolute inset-0 z-10 rounded-sm bg-white/20">
@@ -80,7 +80,7 @@
           />
         </div>
       {/if}
-      <enhanced:img src={item.src} alt={item.displayName} class="rounded-xs" />
+      <enhanced:img class="rounded-xs" alt={item.displayName} src={item.src} />
       <div class="mt-2 flex items-center justify-between gap-1">
         <p class="text-xs font-semibold">{item.displayName}</p>
         <span class="shrink-0">

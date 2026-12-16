@@ -55,16 +55,16 @@
     <div class="flex flex-col gap-2">
       <FieldLabel fieldId="tile-url">Tile URL</FieldLabel>
       <TextInput
-        oninput={onTileUrlInput}
-        value={tileUrl}
-        placeholder="(e.g., https://www.openhistoricalmap.org/map-styles/woodblock/woodblock.json)"
         id="tile-url"
+        oninput={onTileUrlInput}
+        placeholder="(e.g., https://www.openhistoricalmap.org/map-styles/woodblock/woodblock.json)"
+        value={tileUrl}
       />
     </div>
     <Button
-      onclick={onSelectBasemap(tileUrl, 'light', undefined)}
       class="mt-2 self-end"
-      disabled={!tileUrl || tileUrl === $ir.basemap.url}>Apply</Button
+      disabled={!tileUrl || tileUrl === $ir.basemap.url}
+      onclick={onSelectBasemap(tileUrl, 'light', undefined)}>Apply</Button
     >
   </form>
 {:else}
@@ -84,9 +84,9 @@
         )}
       >
         <enhanced:img
-          src={basemap.src}
-          alt="tiles-{basemap.tileId}"
           class="rounded-xs"
+          alt="tiles-{basemap.tileId}"
+          src={basemap.src}
         />
         <p class="mt-2 text-sm font-semibold">{basemap.title}</p>
       </button>

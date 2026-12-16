@@ -63,9 +63,11 @@
 </script>
 
 <Select
-  title="Style by"
+  id="style-by-select"
+  containerClass="flex-1 flex-row items-center"
+  fieldClass="flex-1"
+  onchange={onVisualizationTypeChange}
   {options}
   selected={visualizationType}
-  id="style-by-select"
-  onchange={onVisualizationTypeChange}
+  title="Style by"
 />

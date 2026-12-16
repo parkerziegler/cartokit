@@ -51,8 +51,6 @@
 </script>
 
 <button
-  {onclick}
-  disabled={disabled || loading}
   class={[
     'flex items-center gap-2 rounded-sm border transition focus:border-slate-400 disabled:cursor-not-allowed',
     variant === 'tiny' ? 'px-2 py-1 text-xs' : 'px-3 py-2 text-sm',
@@ -62,6 +60,8 @@
     className
   ]}
   data-testid={testId}
+  disabled={disabled || loading}
+  {onclick}
   {...props}
 >
   {@render children?.()}

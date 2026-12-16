@@ -1,9 +1,8 @@
 <script lang="ts">
-  import HeatmapOpacity from '#lib/components/channel/heatmap/HeatmapOpacity.svelte';
-  import HeatmapRadius from '#lib/components/channel/heatmap/HeatmapRadius.svelte';
-  import HeatmapWeight from '#lib/components/channel/heatmap/HeatmapWeight.svelte';
   import ColorRampSelect from '#lib/components/color/ColorRampSelect.svelte';
   import MenuItem from '#lib/components/shared/MenuItem.svelte';
+  import ConstantSize from '#lib/components/size/ConstantSize.svelte';
+  import HeatmapWeight from '#lib/components/weight/HeatmapWeight.svelte';
   import type { CartoKitHeatmapLayer } from '#lib/types/index.ts';
 
   interface Props {
@@ -13,15 +12,21 @@
   let { layer }: Props = $props();
 </script>
 
-<MenuItem title="Weight">
-  <HeatmapWeight {layer} />
-</MenuItem>
-<MenuItem title="Display">
-  <ColorRampSelect
+<MenuItem title="Radius">
+  <ConstantSize
+    aria-label="Heatmap Radius"
     layerId={layer.id}
-    channel="heatmap-color"
+    size={layer.style.heatmap.radius}
+  />
+</MenuItem>
+<MenuItem title="Fill">
+  <ColorRampSelect
+    channel="heatmap"
+    layerId={layer.id}
+    opacity={layer.style.heatmap.opacity}
     ramp={layer.style.heatmap.ramp}
   />
-  <HeatmapRadius {layer} />
-  <HeatmapOpacity {layer} />
+</MenuItem>
+<MenuItem title="Weight">
+  <HeatmapWeight {layer} />
 </MenuItem>

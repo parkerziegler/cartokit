@@ -80,8 +80,8 @@ test.skip('workflow-1', async ({ page }) => {
   await page.locator('#layer-type-select').selectOption('Choropleth');
 
   // Set the layer's stroke to #1f2b2e.
-  await page.getByTestId('stroke-color-input').fill('#1f2b2e');
-  await page.getByTestId('stroke-color-input').press('Enter');
+  await page.locator('#stroke-color-text-input').fill('#1f2b2e');
+  await page.locator('#stroke-color-text-input').press('Enter');
 
   // Set the layer's stroke-opacity to 7.5%.
   await page.locator('#stroke-opacity-input').fill('7.5');
@@ -122,8 +122,8 @@ test.skip('workflow-1', async ({ page }) => {
   await page.locator('#layer-type-select').selectOption('Polygon');
 
   // Set the layer's fill to #1f2b2e.
-  await page.getByTestId('fill-color-input').fill('#1f2b2e');
-  await page.getByTestId('fill-color-input').press('Enter');
+  await page.locator('#fill-color-text-input').fill('#1f2b2e');
+  await page.locator('#fill-color-text-input').press('Enter');
 
   // Set the fill-opacity to 7.5%.
   await page.locator('#fill-opacity-input').fill('7.5');
@@ -164,7 +164,7 @@ test.skip('workflow-1', async ({ page }) => {
   await expect(page.locator('#properties')).toBeVisible();
 
   // Set the layer's fill to #000000.
-  await page.getByTestId('fill-color-input').fill('#000000');
+  await page.locator('#fill-color-text-input').fill('#000000');
 
   // Set the fill-opacity to 100%.
   await page.locator('#fill-opacity-input').fill('100');

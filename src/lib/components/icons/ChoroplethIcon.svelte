@@ -1,40 +1,41 @@
 <svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
+  aria-hidden="true"
   height="24"
   viewBox="0 0 24 24"
+  width="24"
+  xmlns="http://www.w3.org/2000/svg"
 >
   <rect
-    x="2"
-    y="2"
-    width="14"
-    height="7"
     fill="currentColor"
     fill-opacity="0.2"
+    height="7"
+    width="14"
+    x="2"
+    y="2"
   />
-  <rect x="5" y="9" width="8" height="10" fill="currentColor" />
+  <rect fill="currentColor" height="10" width="8" x="5" y="9" />
   <rect
-    x="13"
-    y="14"
-    width="9"
-    height="8"
     fill="currentColor"
     fill-opacity="0.4"
+    height="8"
+    width="9"
+    x="13"
+    y="14"
   />
   <rect
-    x="16"
-    y="5"
-    width="6"
-    height="4"
     fill="currentColor"
     fill-opacity="0.6"
+    height="4"
+    width="6"
+    x="16"
+    y="5"
   />
   <rect
-    x="13"
-    y="9"
-    width="6"
-    height="5"
     fill="currentColor"
     fill-opacity="0.8"
+    height="5"
+    width="6"
+    x="13"
+    y="9"
   />
 </svg>

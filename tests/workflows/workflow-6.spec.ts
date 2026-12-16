@@ -79,7 +79,7 @@ test('workflow-6', async ({ page }) => {
   await page.locator('#fill-attribute-select').selectOption('years_2080_2099');
 
   // Switch the layer's Color Scheme to PRGn.
-  await page.locator('#color-scheme').getByRole('button').click();
+  await page.locator('#color-scheme').click();
   await page.locator('li:nth-child(20)').getByRole('button').click();
 
   // Reverse the color scheme.

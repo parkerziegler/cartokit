@@ -1,9 +1,9 @@
 <script lang="ts">
+  import { isolateEvents } from '#lib/attachments/isolate-events.ts';
   import { tooltip } from '#lib/attachments/tooltip.ts';
   import MinusIcon from '#lib/components/icons/MinusIcon.svelte';
   import Button from '#lib/components/shared/Button.svelte';
   import Dialog from '#lib/components/shared/Dialog.svelte';
-  import Portal from '#lib/components/shared/Portal.svelte';
   import {
     applyDiff,
     type CartoKitDiff,
@@ -21,12 +21,10 @@
 
   let { layer }: Props = $props();
 
-  let ref: HTMLButtonElement | null = $state(null);
-  let confirmRemoval = $state(false);
-  let { left, top } = $derived.by(
-    () => ref?.getBoundingClientRect() ?? new DOMRect(0, 0, 0, 0)
-  );
+  let anchorName = $derived(`--remove-layer-${layer.id}`);
   let descendants = $derived(getTransitiveLayerDescendants($ir, layer.id));
+
+  let confirmRemoval = $state(false);
 
   async function onClick() {
     if (descendants.size > 0) {
@@ -65,25 +63,37 @@
       contextMenu.layerId = '';
     }
   }
+
+  function showPopover(element: HTMLElement) {
+    element.showPopover();
+  }
 </script>
 
 <button
+  style="anchor-name: {anchorName};"
+  class="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-slate-500 focus:bg-slate-500"
   {@attach tooltip({
     content: 'Remove Layer'
   })}
-  bind:this={ref}
-  onclick={onClick}
-  class="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-slate-500 focus:bg-slate-500"
+  aria-label="Remove Layer"
   data-testid="remove-layer-button"
+  onclick={onClick}
 >
   <MinusIcon />
 </button>
 {#if confirmRemoval}
-  <Portal class="absolute" style="top: {top}px; left: {left + 48}px;">
+  <!-- Isolate clicks to prevent them from selecting the parent layer entry. -->
+  <div
+    style="position-anchor: {anchorName};"
+    class="confirm-removal inset-auto ml-5 overflow-visible bg-transparent"
+    {@attach isolateEvents(['click'])}
+    {@attach showPopover}
+    popover="manual"
+  >
     <Dialog
-      bind:showDialog={confirmRemoval}
-      class="w-80 shadow-lg"
+      class="static w-80 shadow-lg"
       testId="confirm-remove-layer-dialog"
+      bind:showDialog={confirmRemoval}
     >
       {#snippet header()}
         <p class="font-sans text-sm font-medium tracking-wider">
@@ -99,16 +109,24 @@
             ? 'it'
             : 'them'} too, or keep the data as needed?
         </p>
-        <div class="flex justify-end gap-1 whitespace-nowrap">
-          <Button variant="tiny" onclick={onClickKeepData}>Keep data</Button>
+        <div class="flex justify-end gap-2 whitespace-nowrap">
+          <Button onclick={onClickKeepData} variant="tiny">Keep data</Button>
           <Button
-            variant="tiny"
-            onclick={onClickRemoveDependantLayers}
             class="border-oxide-red! bg-red-700 text-white"
-            >Remove {descendants.size + 1} layers</Button
+            onclick={onClickRemoveDependantLayers}
+            variant="tiny">Remove {descendants.size + 1} layers</Button
           >
         </div>
       </div>
     </Dialog>
-  </Portal>
+  </div>
 {/if}
+
+<style lang="postcss">
+  @reference 'tailwindcss';
+
+  .confirm-removal {
+    position-area: span-end end;
+    position-try-fallbacks: flip-block;
+  }
+</style>

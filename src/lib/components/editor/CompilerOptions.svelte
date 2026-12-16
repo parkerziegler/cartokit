@@ -40,11 +40,11 @@
         {#each languageBackends as { value, name } (value)}
           <label class="flex items-center gap-2 text-xs">
             <input
-              type="radio"
               name="Language"
+              style="color-scheme: dark;"
+              type="radio"
               {value}
               bind:group={$backend.language}
-              style="color-scheme: dark;"
             />
             {name}</label
           >
@@ -59,11 +59,11 @@
         {#each libraryBackends as { value, name } (value)}
           <label class="flex items-center gap-2 text-xs">
             <input
-              type="radio"
               name="Library"
+              style="color-scheme: dark;"
+              type="radio"
               {value}
               bind:group={$backend.library}
-              style="color-scheme: dark;"
             />
             {name}</label
           >

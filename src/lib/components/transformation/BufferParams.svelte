@@ -45,16 +45,18 @@
 </script>
 
 <div
+  {style}
   class={[
     'flex items-center justify-between px-2 py-1 text-xs text-white',
     className
   ]}
-  {style}
 >
   <label class="whitespace-nowrap text-slate-400" for={fieldId}
     >Distance (m)</label
   >
   <input
+    id={fieldId}
+    class="field-sizing-content min-w-8 border border-transparent bg-inherit p-1 text-right hover:border-slate-600 focus:border-slate-600"
     {@attach isolateEvents<HTMLInputElement>([
       'click',
       'contextmenu',
@@ -64,13 +66,11 @@
       'pointerdown',
       'touchstart'
     ])}
-    id={fieldId}
+    maxlength="8"
+    onchange={onChange}
+    oninput={onInput}
     step={1000}
     type="number"
     value={distance}
-    onchange={onChange}
-    oninput={onInput}
-    maxlength="8"
-    class="field-sizing-content min-w-8 border border-transparent bg-inherit p-1 text-right hover:border-slate-600 focus:border-slate-600"
   />
 </div>

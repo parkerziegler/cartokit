@@ -1,0 +1,95 @@
+<script lang="ts">
+  import { startCase } from 'lodash-es';
+
+  import ColorInput from '#lib/components/shared/ColorInput.svelte';
+  import HexInput from '#lib/components/shared/HexInput.svelte';
+  import OpacityInput from '#lib/components/shared/OpacityInput.svelte';
+  import Separator from '#lib/components/shared/Separator.svelte';
+  import { applyDiff, type CartoKitDiff } from '#lib/core/diff/index.ts';
+  import { map } from '#lib/state/map.svelte.ts';
+  import type { LayerType } from '#lib/types/index.ts';
+
+  interface Props {
+    channel: 'fill' | 'stroke';
+    color: string;
+    layerId: string;
+    layerType: LayerType;
+    opacity: number;
+  }
+
+  let { channel, color, layerId, layerType, opacity }: Props = $props();
+
+  let label = $derived(startCase(channel));
+
+  async function onColorChange(color: string) {
+    const diff: CartoKitDiff = {
+      type: `${channel}-color`,
+      layerId,
+      payload: { color }
+    };
+
+    await applyDiff(diff);
+  }
+
+  function onColorInput(value: string) {
+    color = value;
+    previewColor(channel, layerId, layerType, value);
+  }
+
+  function previewColor(
+    channel: Props['channel'],
+    layerId: string,
+    layerType: LayerType,
+    color: string
+  ) {
+    switch (layerType) {
+      case 'Point':
+      case 'Proportional Symbol':
+        map.value!.setPaintProperty(
+          layerId,
+          channel === 'fill' ? 'circle-color' : 'circle-stroke-color',
+          color
+        );
+        break;
+      case 'Choropleth':
+      case 'Polygon':
+        if (channel === 'fill') {
+          map.value!.setPaintProperty(layerId, 'fill-color', color);
+        } else {
+          map.value!.setPaintProperty(`${layerId}-stroke`, 'line-color', color);
+        }
+        break;
+      case 'Line':
+        if (channel === 'stroke') {
+          map.value!.setPaintProperty(layerId, 'line-color', color);
+        }
+        break;
+      case 'Heatmap':
+        break;
+    }
+  }
+</script>
+
+<div class="ck-field flex flex-1 items-center gap-2">
+  <ColorInput
+    id="{channel}-color-color-input"
+    aria-label="{label} Color"
+    {color}
+    onchange={onColorChange}
+    oninput={onColorInput}
+  />
+  <HexInput
+    id="{channel}-color-text-input"
+    aria-label="{label} Hex Color"
+    {color}
+    onchange={onColorChange}
+  />
+  <Separator class="-my-1.5 ml-auto" />
+  <OpacityInput
+    id="{channel}-opacity-input"
+    aria-label="{label} Opacity"
+    {channel}
+    {layerId}
+    {opacity}
+  />
+</div>

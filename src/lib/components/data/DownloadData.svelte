@@ -17,6 +17,12 @@
 
   let { layer }: Props = $props();
 
+  onMount(() => {
+    const deregisterKeybinding = registerKeybinding('d', onClick);
+
+    return deregisterKeybinding;
+  });
+
   async function onClick() {
     if (db.value && layer.source.type !== 'pmtiles') {
       let blob: Blob;
@@ -47,21 +53,16 @@
       downloadBlob(blob, `${snakeCase(layer.displayName)}${ext}`);
     }
   }
-
-  onMount(() => {
-    const deregisterKeybinding = registerKeybinding('d', onClick);
-
-    return deregisterKeybinding;
-  });
 </script>
 
 <button
-  onclick={onClick}
   {@attach tooltip({
     content: 'Download Data',
     keybinding: 'D',
     placement: 'bottom'
   })}
+  aria-label="Download Data"
+  onclick={onClick}
 >
   <DownloadIcon />
 </button>

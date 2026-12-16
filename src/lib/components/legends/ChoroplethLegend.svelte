@@ -14,16 +14,16 @@
   {#if layer.style.fill.visible && layer.style.fill.type === 'Categorical'}
     <CategoricalLegend
       fill={layer.style.fill}
-      stroke={layer.style.stroke}
       layerType="Choropleth"
+      stroke={layer.style.stroke}
       visible={layer.layout.visible}
     />
   {:else if layer.style.fill.visible && layer.style.fill.type === 'Quantitative'}
     <QuantitativeLegend
       fill={layer.style.fill}
-      stroke={layer.style.stroke}
       layerId={layer.id}
       layerType="Choropleth"
+      stroke={layer.style.stroke}
       visible={layer.layout.visible}
     />
   {/if}

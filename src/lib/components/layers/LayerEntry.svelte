@@ -28,53 +28,20 @@
 
   let { layer }: Props = $props();
 
+  let visibilityLabel = $derived(
+    layer.layout.visible ? 'Hide Layer' : 'Show Layer'
+  );
+  let tooltipLabel = $derived(
+    layer.layout.tooltip.visible ? 'Hide Layer Tooltip' : 'Show Layer Tooltip'
+  );
+
   let editingDisplayName = $state(false);
   // In this instance, we just want to capture the initial value of the display name.
   // svelte-ignore state_referenced_locally
   let lastCommittedDisplayName = $state(layer.displayName);
 
-  async function toggleLayerVisibility() {
-    const diff: CartoKitDiff = {
-      type: 'layer-visibility',
-      layerId: layer.id,
-      payload: {
-        visible: !layer.layout.visible
-      }
-    };
-
-    await applyDiff(diff);
-  }
-
-  async function toggleLayerTooltip() {
-    const diff: CartoKitDiff = {
-      type: 'layer-tooltip-visibility',
-      layerId: layer.id,
-      payload: {
-        visible: !layer.layout.tooltip.visible
-      }
-    };
-
-    await applyDiff(diff);
-  }
-
-  function onLayerKeyDown(
-    event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }
-  ) {
-    if (event.key === 'Enter') {
-      onLayerClick(event);
-    }
-  }
-
   function onDisplayNameDoubleClick() {
     editingDisplayName = true;
-  }
-
-  function onDisplayNameKeyDown(
-    event: KeyboardEvent & { currentTarget: EventTarget & HTMLSpanElement }
-  ) {
-    if (event.key === 'Enter') {
-      editingDisplayName = true;
-    }
   }
 
   async function onDisplayNameInput(
@@ -89,6 +56,16 @@
     };
 
     await applyDiff(diff);
+  }
+
+  function onDisplayNameInputBlur() {
+    editingDisplayName = false;
+    lastCommittedDisplayName = layer.displayName;
+  }
+
+  function onDisplayNameInputClickOutside() {
+    editingDisplayName = false;
+    lastCommittedDisplayName = layer.displayName;
   }
 
   async function onDisplayNameInputKeyDown(
@@ -112,14 +89,12 @@
     }
   }
 
-  function onDisplayNameInputBlur() {
-    editingDisplayName = false;
-    lastCommittedDisplayName = layer.displayName;
-  }
-
-  function onDisplayNameInputClickOutside() {
-    editingDisplayName = false;
-    lastCommittedDisplayName = layer.displayName;
+  function onDisplayNameKeyDown(
+    event: KeyboardEvent & { currentTarget: EventTarget & HTMLSpanElement }
+  ) {
+    if (event.key === 'Enter') {
+      editingDisplayName = true;
+    }
   }
 
   function onLayerClick(
@@ -134,6 +109,38 @@
 
     layerId.value = layer.id;
   }
+
+  function onLayerKeyDown(
+    event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }
+  ) {
+    if (event.key === 'Enter') {
+      onLayerClick(event);
+    }
+  }
+
+  async function toggleLayerVisibility() {
+    const diff: CartoKitDiff = {
+      type: 'layer-visibility',
+      layerId: layer.id,
+      payload: {
+        visible: !layer.layout.visible
+      }
+    };
+
+    await applyDiff(diff);
+  }
+
+  async function toggleLayerTooltipVisibility() {
+    const diff: CartoKitDiff = {
+      type: 'layer-tooltip-visibility',
+      layerId: layer.id,
+      payload: {
+        visible: !layer.layout.tooltip.visible
+      }
+    };
+
+    await applyDiff(diff);
+  }
 </script>
 
 <li class="flex flex-col gap-2">
@@ -143,11 +150,12 @@
       layer.layout.visible ? 'display-name--visible' : 'display-name--hidden',
       { 'display-name--selected': layerId.value === layer.id }
     ]}
+    aria-label="{layer.displayName} ({layer.type})"
+    data-testid="layer-entry"
     onclick={onLayerClick}
     onkeydown={onLayerKeyDown}
     role="button"
     tabindex="0"
-    data-testid="layer-entry"
   >
     <div class="flex items-center">
       <span class="shrink-0">
@@ -167,13 +175,14 @@
       </span>
       {#if editingDisplayName}
         <TextInput
-          oninput={onDisplayNameInput}
-          onblur={onDisplayNameInputBlur}
-          onkeydown={onDisplayNameInputKeyDown}
-          value={layer.displayName}
           class="mx-2 w-40 truncate font-sans text-sm font-medium tracking-wider"
+          aria-label="Layer Name"
+          onblur={onDisplayNameInputBlur}
           onclickoutside={onDisplayNameInputClickOutside}
+          oninput={onDisplayNameInput}
+          onkeydown={onDisplayNameInputKeyDown}
           selectTextOnRender={true}
+          value={layer.displayName}
         />
       {:else}
         <span
@@ -187,11 +196,10 @@
     </div>
     <div class="flex items-center gap-1">
       <button
-        {@attach tooltip({
-          content: layer.layout.visible ? 'Hide Layer' : 'Show Layer'
-        })}
-        onclick={toggleLayerVisibility}
         class="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-slate-500 focus:bg-slate-500"
+        {@attach tooltip({ content: visibilityLabel })}
+        aria-label={visibilityLabel}
+        onclick={toggleLayerVisibility}
       >
         {#if layer.layout.visible}
           <LayerVisibleIcon />
@@ -200,13 +208,10 @@
         {/if}
       </button>
       <button
-        {@attach tooltip({
-          content: layer.layout.tooltip.visible
-            ? 'Hide Layer Tooltip'
-            : 'Show Layer Tooltip'
-        })}
-        onclick={toggleLayerTooltip}
         class="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-slate-500 focus:bg-slate-500"
+        {@attach tooltip({ content: tooltipLabel })}
+        aria-label={tooltipLabel}
+        onclick={toggleLayerTooltipVisibility}
       >
         {#if layer.layout.tooltip.visible}
           <TooltipIcon />

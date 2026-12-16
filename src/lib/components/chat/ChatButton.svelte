@@ -33,7 +33,6 @@
 </script>
 
 <button
-  onclick={onClick}
   class={[
     'flex h-5.5 w-5.5 items-center justify-center rounded-[5px] border border-transparent bg-slate-400 text-white shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50',
     {
@@ -42,6 +41,8 @@
   ]}
   {@attach onClickOutside({ callback: onClickOutsideChat })}
   {@attach tooltip({ content: 'Chat', keybinding: 'C' })}
+  aria-label="Chat"
+  onclick={onClick}
 >
   <ChatIcon />
 </button>

@@ -46,6 +46,12 @@ export default defineConfig(
     }
   },
   {
+    files: ['**/*.svelte'],
+    rules: {
+      'svelte/sort-attributes': 'error'
+    }
+  },
+  {
     ignores: [
       '.github/',
       '.svelte-kit/',

@@ -95,7 +95,7 @@ test('workflow-2', async ({ page }) => {
   await page.locator('#fill-step-count-select').selectOption('6');
 
   // Switch the layer's Color Scheme to PRGn.
-  await page.locator('#color-scheme').getByRole('button').click();
+  await page.locator('#color-scheme').click();
   await page.locator('li:nth-child(20)').getByRole('button').click();
 
   // Reverse the layer's Color Scheme.

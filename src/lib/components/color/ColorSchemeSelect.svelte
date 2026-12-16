@@ -1,41 +1,40 @@
 <script lang="ts">
+  import { focus } from '#lib/attachments/focus.ts';
   import { tooltip } from '#lib/attachments/tooltip.ts';
-  import { onClickOutside } from '#lib/attachments/on-click-outside.ts';
-  import { focus } from '#lib/actions/focus.svelte.ts';
-  import ColorPalette from '#lib/components/channel/shared/ColorPalette.svelte';
+  import ColorPalette from '#lib/components/color/ColorPalette.svelte';
   import ReverseIcon from '#lib/components/icons/ReverseIcon.svelte';
   import FieldLabel from '#lib/components/shared/FieldLabel.svelte';
-  import Portal from '#lib/components/shared/Portal.svelte';
+  import OpacityInput from '#lib/components/shared/OpacityInput.svelte';
+  import Separator from '#lib/components/shared/Separator.svelte';
   import { applyDiff, type CartoKitDiff } from '#lib/core/diff/index.ts';
+  import {
+    type CategoricalColorScheme,
+    type QuantitativeColorScheme,
+    type SchemeDirection
+  } from '#lib/types/color.ts';
   import type {
     CategoricalColorScale,
     ContinuousColorScale,
     QuantitativeColorScale
   } from '#lib/types/index.ts';
   import {
-    type CategoricalColorScheme,
-    type QuantitativeColorScheme,
-    type SchemeDirection
-  } from '#lib/types/color.ts';
-  import {
     CATEGORICAL_COLOR_SCHEMES,
+    getColorSchemeLabel,
     QUANTITATIVE_COLOR_SCHEMES
-  } from '#lib/utils/color/scheme.ts';
+  } from '#lib/utils/color.ts';
 
   interface Props {
     layerId: string;
+    opacity: number;
     scale:
       | Exclude<QuantitativeColorScale, ContinuousColorScale>
       | CategoricalColorScale;
   }
 
-  let { layerId, scale }: Props = $props();
+  let { layerId, opacity = $bindable(), scale }: Props = $props();
 
   let showOptions = $state(false);
-  let offsetHeight = $state(0);
   let offsetWidth = $state(0);
-  let x = $state(0);
-  let y = $state(0);
 
   let schemes = $derived(
     scale.type === 'Categorical'
@@ -43,23 +42,9 @@
       : QUANTITATIVE_COLOR_SCHEMES
   );
 
-  let trigger: HTMLDivElement;
-  const target = document.getElementById('map') ?? document.body;
-
-  function onClickCurrentScheme() {
-    showOptions = !showOptions;
-    ({ x, y } = trigger.getBoundingClientRect());
-  }
-
-  function onClickOutsideCurrentScheme() {
-    showOptions = false;
-  }
-
   async function onClickScheme(
     scheme: CategoricalColorScheme | QuantitativeColorScheme
   ) {
-    showOptions = false;
-
     const diff: CartoKitDiff = {
       type: 'fill-color-scheme',
       layerId,
@@ -86,63 +71,82 @@
 
     await applyDiff(diff);
   }
+
+  function onToggleOptions(event: ToggleEvent) {
+    showOptions = event.newState === 'open';
+  }
 </script>
 
-<div class="flex items-center gap-2">
+<div class="flex flex-col gap-2">
   <FieldLabel fieldId="color-scheme">Scheme</FieldLabel>
-  <div
-    id="color-scheme"
-    class="flex grow items-center border border-transparent p-2 focus-within:border-slate-600 hover:border-slate-600"
-    bind:this={trigger}
-    bind:offsetHeight
-    bind:offsetWidth
-  >
+  <div class="ck-field flex gap-2">
     <button
-      onclick={onClickCurrentScheme}
-      class="flex-1"
-      {@attach onClickOutside({ callback: onClickOutsideCurrentScheme })}
+      id="color-scheme"
+      class="palette flex-1"
+      popovertarget="color-scheme-options"
+      bind:offsetWidth
     >
       <ColorPalette
-        scheme={scale.scheme.id}
-        direction={scale.scheme.direction}
         count={scale.type === 'Categorical' ? undefined : scale.steps}
+        direction={scale.scheme.direction}
+        scheme={scale.scheme.id}
       />
     </button>
-    {#if showOptions}
-      <Portal
-        {target}
-        class="absolute z-10"
-        style="top: {offsetHeight +
-          y +
-          4}px; left: {x}px; width: {offsetWidth}px;"
-      >
-        <ul
-          class="flex max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg"
-        >
-          {#each schemes as scheme (scheme)}
-            <li class="flex">
-              <button
-                onclick={() => onClickScheme(scheme)}
-                use:focus={() => scheme === scale.scheme.id}
-                class="flex-1 p-2 hover:bg-slate-700"
-              >
-                <ColorPalette
-                  {scheme}
-                  direction={scale.scheme.direction}
-                  count={scale.type === 'Categorical' ? undefined : scale.steps}
-                />
-              </button>
-            </li>
-          {/each}
-        </ul>
-      </Portal>
-    {/if}
+    <button
+      {@attach tooltip({ content: 'Reverse Scheme' })}
+      aria-label="Reverse Scheme"
+      data-testid="color-scheme-reverse-button"
+      onclick={onSchemeReverse}><ReverseIcon /></button
+    >
+    <Separator class="-my-1.5" />
+    <OpacityInput
+      id="fill-opacity-input"
+      aria-label="Fill Opacity"
+      channel="fill"
+      {layerId}
+      {opacity}
+    />
+    <ul
+      id="color-scheme-options"
+      style="width: calc({offsetWidth}px + 1rem);"
+      class="palette-menu -mx-2 max-h-44 flex-col overflow-auto rounded-md border border-slate-600 bg-slate-900 shadow-lg open:flex"
+      ontoggle={onToggleOptions}
+      popover="auto"
+    >
+      {#each schemes as scheme (scheme)}
+        <li class="flex">
+          <button
+            class="flex-1 p-2 hover:bg-slate-700"
+            {@attach focus(() => showOptions && scheme === scale.scheme.id)}
+            aria-label={getColorSchemeLabel(scheme)}
+            onclick={() => onClickScheme(scheme)}
+            popovertarget="color-scheme-options"
+            popovertargetaction="hide"
+          >
+            <ColorPalette
+              count={scale.type === 'Categorical' ? undefined : scale.steps}
+              direction={scale.scheme.direction}
+              {scheme}
+            />
+          </button>
+        </li>
+      {/each}
+    </ul>
   </div>
-  <button
-    onclick={onSchemeReverse}
-    data-testid="color-scheme-reverse-button"
-    {@attach tooltip({
-      content: 'Reverse Scheme'
-    })}><ReverseIcon /></button
-  >
 </div>
+
+<style lang="postcss">
+  @reference 'tailwindcss';
+
+  .palette {
+    anchor-name: --palette;
+  }
+
+  .palette-menu {
+    @apply inset-auto my-2;
+
+    position-anchor: --palette;
+    position-area: end center;
+    position-try-fallbacks: flip-block;
+  }
+</style>

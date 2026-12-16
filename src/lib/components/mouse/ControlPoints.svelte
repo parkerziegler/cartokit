@@ -166,20 +166,20 @@
 {#if bufferDistance && table}
   {#each locations as { direction, lat, lng } (direction)}
     <ControlPoint
-      bind:delta
       {direction}
       {lat}
       {lng}
       ondrag={preview}
       ondragend={commit}
+      bind:delta
     >
       {#if direction === 'East'}
         <BufferParams
+          style="left: anchor(--control-point-East right); bottom: anchor(--control-point-East top);"
+          class="absolute gap-4 rounded bg-slate-900"
           distance={bufferDistance + delta}
           onchange={onChange}
           oninput={onInput}
-          class="absolute gap-4 rounded bg-slate-900"
-          style="left: anchor(--control-point-East right); bottom: anchor(--control-point-East top);"
         />
       {/if}
     </ControlPoint>

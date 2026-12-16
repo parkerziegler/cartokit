@@ -26,13 +26,13 @@
 
 <label class="file relative inline-block cursor-pointer">
   <input
-    {id}
-    type="file"
-    tabindex="0"
     bind:this={fileInput}
-    bind:files
+    {id}
     class="sr-only"
     accept=".geojson,.json,.parquet,.geoparquet"
+    tabindex="0"
+    type="file"
+    bind:files
   />
   <span
     class={['file-prompt', { 'file-prompt--uploaded': file?.name }]}

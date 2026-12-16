@@ -1,29 +1,40 @@
-<script lang="ts" generics="T">
+<script generics="T" lang="ts">
+  import type { Snippet } from 'svelte';
   import type { ChangeEventHandler } from 'svelte/elements';
 
   import FieldLabel from '#lib/components/shared/FieldLabel.svelte';
 
+  interface Option<T> {
+    value: T;
+    label: string;
+  }
+
   interface Props {
+    'aria-label'?: string;
+    action?: Snippet;
     selected: T;
     onchange: ChangeEventHandler<HTMLSelectElement>;
     id: string;
-    options: {
-      value: T;
-      label: string;
-    }[];
+    options: Option<T>[];
     title?: string;
     class?: string;
+    containerClass?: string;
+    fieldClass?: string;
   }
 
   let ref = $state<HTMLSelectElement | HTMLDivElement>();
 
   let {
+    'aria-label': ariaLabel,
+    action,
     selected,
     onchange,
     id,
     options = [],
     title = '',
-    class: className = ''
+    class: className = '',
+    containerClass = '',
+    fieldClass = ''
   }: Props = $props();
 
   export function getBoundingClientRect() {
@@ -31,42 +42,34 @@
   }
 </script>
 
-{#if title}
-  <div class="flex items-baseline gap-2" bind:this={ref}>
-    <FieldLabel fieldId={id}>
-      {title}
-    </FieldLabel>
+{#snippet Select(options: Option<T>[])}
+  <div class={['ck-field flex h-7.5 gap-0.5', fieldClass]}>
     <select
-      class={[
-        'border border-transparent bg-inherit p-2 transition-colors hover:border-slate-600 focus:border-slate-600',
-        className
-      ]}
-      value={selected}
-      {onchange}
       {id}
+      class={['flex-1', className]}
+      aria-label={ariaLabel}
+      {onchange}
+      value={selected}
     >
       {#each options as option (option.value)}
-        <option value={option.value} selected={option.value === selected}
+        <option selected={option.value === selected} value={option.value}
           >{option.label}</option
         >
       {/each}
     </select>
+    {#if action}
+      {@render action()}
+    {/if}
+  </div>
+{/snippet}
+
+{#if title}
+  <div bind:this={ref} class={['flex flex-col gap-2', containerClass]}>
+    <FieldLabel fieldId={id}>
+      {title}
+    </FieldLabel>
+    {@render Select(options)}
   </div>
 {:else}
-  <select
-    class={[
-      'border border-transparent bg-inherit p-2 transition-colors hover:border-slate-600 focus:border-slate-600',
-      className
-    ]}
-    value={selected}
-    {id}
-    {onchange}
-    bind:this={ref}
-  >
-    {#each options as option (option.value)}
-      <option value={option.value} selected={option.value === selected}
-        >{option.label}</option
-      >
-    {/each}
-  </select>
+  {@render Select(options)}
 {/if}

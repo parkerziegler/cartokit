@@ -6,7 +6,7 @@
     ConstantStroke,
     LayerType
   } from '#lib/types/index.ts';
-  import { materializeColorScheme } from '#lib/utils/color/scheme.ts';
+  import { materializeColorScheme } from '#lib/utils/color.ts';
 
   interface Props {
     fill: CategoricalFill;
@@ -39,30 +39,30 @@
     {#each entries as category, i (category)}
       <li class="flex gap-2">
         {#if layerType === 'Choropleth'}
-          <svg viewBox="0 0 32 16" width="32" height="16">
+          <svg height="16" viewBox="0 0 32 16" width="32">
             <rect
-              x="0"
-              y="0"
-              width="32"
-              height="16"
               fill={colors[i]}
               fill-opacity={fill.opacity}
+              height="16"
               stroke={stroke.visible ? stroke.color : 'none'}
-              stroke-width={stroke.visible ? stroke.width : 0}
               stroke-opacity={stroke.visible ? stroke.opacity : 0}
+              stroke-width={stroke.visible ? stroke.width : 0}
+              width="32"
+              x="0"
+              y="0"
             />
           </svg>
         {:else if layerType === 'Proportional Symbol' || layerType === 'Point'}
-          <svg viewBox="0 0 16 16" width="16" height="16">
+          <svg height="16" viewBox="0 0 16 16" width="16">
             <circle
-              r="7"
               cx="8"
               cy="8"
               fill={colors[i]}
               fill-opacity={fill.opacity}
+              r="7"
               stroke={stroke.visible ? stroke.color : 'none'}
-              stroke-width={stroke.visible ? stroke.width : 0}
               stroke-opacity={stroke.visible ? stroke.opacity : 0}
+              stroke-width={stroke.visible ? stroke.width : 0}
             />
           </svg>
         {/if}

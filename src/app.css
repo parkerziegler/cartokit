@@ -124,3 +124,7 @@
     will-change: transform, opacity;
   }
 }
+
+@utility ck-field {
+  @apply rounded border border-transparent bg-slate-800 p-1.5 tracking-wide transition-colors focus-within:border-slate-600 hover:border-slate-600;
+}

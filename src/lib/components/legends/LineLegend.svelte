@@ -16,18 +16,18 @@
   ]}
 >
   <svg
+    height={layer.style.stroke.width}
     viewBox="0 0 16 {layer.style.stroke.width}"
     width="16"
-    height={layer.style.stroke.width}
   >
     <line
-      x1="0"
-      y1={layer.style.stroke.width / 2}
-      x2="16"
-      y2={layer.style.stroke.width / 2}
       stroke={layer.style.stroke.color}
-      stroke-width={layer.style.stroke.width}
       stroke-opacity={layer.style.stroke.opacity}
+      stroke-width={layer.style.stroke.width}
+      x1="0"
+      x2="16"
+      y1={layer.style.stroke.width / 2}
+      y2={layer.style.stroke.width / 2}
     />
   </svg>
   <span>{formatFeatureCount(layer.id)}</span>

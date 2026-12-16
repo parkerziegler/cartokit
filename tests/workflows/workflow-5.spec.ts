@@ -74,8 +74,8 @@ test('workflow-5', async ({ page }) => {
   await page.getByTestId('remove-stroke-button').click();
 
   // Set the layer's fill color to #ffffff.
-  await page.getByTestId('fill-color-input').fill('#ffffff');
-  await page.getByTestId('fill-color-input').press('Enter');
+  await page.locator('#fill-color-text-input').fill('#ffffff');
+  await page.locator('#fill-color-text-input').press('Enter');
 
   // Set the layer's fill opacity to 100.
   await page.locator('#fill-opacity-input').fill('100');
@@ -159,7 +159,7 @@ test('workflow-5', async ({ page }) => {
   }
 
   // Set the layer's Color Scheme to RdBu.
-  await page.locator('#color-scheme').getByRole('button').click();
+  await page.locator('#color-scheme').click();
   await page.locator('li:nth-child(23)').getByRole('button').click();
 
   // Close the Properties Menu.
