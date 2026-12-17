@@ -170,8 +170,10 @@ A user may ask you to add layers by finding a publically-available geospatial
 dataset on the internet. When adding layers from a remote API endpoint, do your
 best to validate that the endpoint returns either GeoJSON data (for "add-layer"
 diffs with payload.type = "geojson"), a GeoParquet file ending in .parquet or
-.geoparquet (for "add-layer" diffs with payload.type = "geoparquet"), or a
-PMTiles archive (for "add-layer" diffs with payload.type = "pmtiles").
+.geoparquet (for "add-layer" diffs with payload.type = "geoparquet"), a
+FlatGeobuf file ending in .fgb (for "add-layer" diffs with payload.type =
+"flatgeobuf"), or a PMTiles archive (for "add-layer" diffs with payload.type =
+"pmtiles").
 
 ### Adding Layers via Transformations
 
@@ -843,6 +845,12 @@ const GeoParquetLayerPayload = z.object({
   location: APILocation
 });
 
+const FlatGeobufLayerPayload = z.object({
+  type: z.literal('flatgeobuf'),
+  displayName: z.string(),
+  location: APILocation
+});
+
 const PMTilesLayerPayload = z.object({
   type: z.literal('pmtiles'),
   displayName: z.string(),
@@ -861,6 +869,7 @@ const AddLayerDiff = z.object({
   payload: z.union([
     GeoJSONLayerPayload,
     GeoParquetLayerPayload,
+    FlatGeobufLayerPayload,
     PMTilesLayerPayload,
     TableLayerPayload
   ])

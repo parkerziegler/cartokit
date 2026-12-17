@@ -26,6 +26,7 @@
     const entry = catalog.value[layer.id];
 
     switch (entry.type) {
+      case 'flatgeobuf':
       case 'geojson':
       case 'geoparquet':
       case 'table': {

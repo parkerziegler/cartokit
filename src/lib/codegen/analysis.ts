@@ -1,4 +1,4 @@
-import type { CartoKitIR } from '#lib/types/index.ts';
+import type { CartoKitIR, CartoKitLayer } from '#lib/types/index.ts';
 import type {
   CartoKitBackend,
   CartoKitBackendAnalysis
@@ -27,8 +27,8 @@ export function isPMTilesRequired(
 }
 
 /**
- * Determine whether we need to include DuckDB to load GeoParquet sources or
- * derive layers from other layers.
+ * Determine whether we need to include DuckDB to load GeoParquet or FlatGeobuf
+ * sources or derive layers from other layers.
  *
  * The call to isLayerDataRequired helps to guard against a case like the
  * following:
@@ -45,33 +45,52 @@ export function isPMTilesRequired(
 function isDuckDBRequired(ir: CartoKitIR): boolean {
   return Object.values(ir.layers).some(
     (layer) =>
-      (layer.source.type === 'geoparquet' || layer.source.type === 'table') &&
+      ['flatgeobuf', 'geoparquet', 'table'].includes(layer.source.type) &&
       isLayerDataRequired(ir, layer.id)
   );
 }
 
 /**
+ * Determine whether a layer's uploaded file must be registered in DuckDB's
+ * virtual file system. This is the case for local GeoParquet and FlatGeobuf
+ * files whose data the generated program reads, and for local GeoJSON files
+ * read by derived layers.
+ *
+ * @param ir The current {@link CartoKitIR}.
+ * @param layer The {@link CartoKitLayer} to check.
+ * @returns A Boolean value indicating whether the layer's file must be
+ * registered.
+ */
+export function isLayerFileRegistrationRequired(
+  ir: CartoKitIR,
+  layer: CartoKitLayer
+): boolean {
+  if (layer.source.location.type !== 'file') {
+    return false;
+  }
+
+  switch (layer.source.type) {
+    case 'flatgeobuf':
+    case 'geoparquet':
+      return isLayerDataRequired(ir, layer.id);
+    case 'geojson':
+      return hasDescendantsRequiringData(ir, layer.id);
+    case 'pmtiles':
+    case 'table':
+      return false;
+  }
+}
+
+/**
  * Determine whether we need to register files in DuckDB's virtual file system.
- * These will either be local GeoParquet files or local GeoJSON files read
- * by derived layers.
  *
  * @param ir The current {@link CartoKitIR}.
  * @returns A Boolean value indicating whether file registration is required.
  */
 function isDuckDBFileRegistrationRequired(ir: CartoKitIR): boolean {
-  return Object.values(ir.layers).some((layer) => {
-    const isFileUpload = layer.source.location.type === 'file';
-
-    const isGeoParquetWithRequiredData =
-      layer.source.type === 'geoparquet' && isLayerDataRequired(ir, layer.id);
-    const isGeoJSONWithDescendants =
-      layer.source.type === 'geojson' &&
-      hasDescendantsRequiringData(ir, layer.id);
-
-    return (
-      isFileUpload && (isGeoParquetWithRequiredData || isGeoJSONWithDescendants)
-    );
-  });
+  return Object.values(ir.layers).some((layer) =>
+    isLayerFileRegistrationRequired(ir, layer)
+  );
 }
 
 /**

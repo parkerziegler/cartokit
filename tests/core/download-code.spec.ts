@@ -332,44 +332,51 @@ test.describe('download-code', () => {
     ).toBe(true);
   });
 
-  test('should export a Vite project that renders the same GeoParquet map as cartokit', async ({
-    browser,
-    page
-  }) => {
-    // Building the map, installing dependencies, and waiting for both maps to
-    // settle takes considerably longer than the default timeout.
-    test.setTimeout(240_000);
+  // DuckDB reads both formats into a table, so the generated app registers
+  // the uploaded file and queries it rather than adding it as a URL.
+  for (const [format, file] of [
+    ['GeoParquet', 'all/earthquakes.parquet'],
+    ['FlatGeobuf', 'all/earthquakes.fgb']
+  ] as const) {
+    test(`should export a Vite project that renders the same map as cartokit using a ${format} source`, async ({
+      browser,
+      page
+    }) => {
+      // Building the map, installing dependencies, and waiting for both maps to
+      // settle takes considerably longer than the default timeout.
+      test.setTimeout(240_000);
 
-    await openCartokit(page);
+      await openCartokit(page);
 
-    // Build a proportional symbol map of earthquakes, sized by magnitude.
-    await addLayerFromFile(page, 'all/earthquakes.parquet', 'Earthquakes');
+      // Build a proportional symbol map of earthquakes, sized by magnitude.
+      await addLayerFromFile(page, file, 'Earthquakes');
 
-    await page
-      .locator('#layer-type-select')
-      .selectOption('Proportional Symbol');
-    await page.locator('#size-attribute-select').selectOption('mag');
+      await page
+        .locator('#layer-type-select')
+        .selectOption('Proportional Symbol');
+      await page.locator('#size-attribute-select').selectOption('mag');
 
-    for (const [id, size] of [
-      ['min-size', 2],
-      ['max-size', 16]
-    ] as const) {
-      const input = page.locator(`#${id}`);
+      for (const [id, size] of [
+        ['min-size', 2],
+        ['max-size', 16]
+      ] as const) {
+        const input = page.locator(`#${id}`);
 
-      await input.fill(size.toString());
-      await input.press('Enter');
-    }
+        await input.fill(size.toString());
+        await input.press('Enter');
+      }
 
-    await page.getByTestId('close-properties-menu-button').click();
-    await expect(page.locator('#properties')).not.toBeVisible();
+      await page.getByTestId('close-properties-menu-button').click();
+      await expect(page.locator('#properties')).not.toBeVisible();
 
-    // Screenshot the map as rendered by cartokit, absent UI controls.
-    const expected = await screenshotMap(page);
-    const actual = await screenshotExportedMap(browser, page);
+      // Screenshot the map as rendered by cartokit, absent UI controls.
+      const expected = await screenshotMap(page);
+      const actual = await screenshotExportedMap(browser, page);
 
-    expect(
-      actual.equals(expected),
-      'Generated map should match cartokit pixel-for-pixel'
-    ).toBe(true);
-  });
+      expect(
+        actual.equals(expected),
+        'Generated map should match cartokit pixel-for-pixel'
+      ).toBe(true);
+    });
+  }
 });

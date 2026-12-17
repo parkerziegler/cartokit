@@ -35,8 +35,9 @@ interface DeriveGeometryTypeParams {
  *
  * @param params The {@link DeriveGeometryTypeParams}.
  * @param params.conn The active {@link AsyncDuckDBConnection} to the database.
- * @param params.source A {@link CartoKitGeoJSONSource}, {@link CartoKitGeoParquetSource},
- * or {@link CartoKitTableSource}.
+ * @param params.source A {@link CartoKitGeoJSONSource},
+ * {@link CartoKitGeoParquetSource}, {@link CartoKitFlatGeobufSource}, or
+ * {@link CartoKitTableSource}.
  * @param params.layerId The layer id.
  * @param params.geometryColumn The name of the geometry column in the layer's
  * table.
@@ -49,6 +50,7 @@ async function deriveGeometryType({
   geometryColumn
 }: DeriveGeometryTypeParams): Promise<Geometry['type']> {
   switch (source.type) {
+    case 'flatgeobuf':
     case 'geojson':
     case 'table':
       return await getGeoJSONGeometryType(conn, layerId, geometryColumn);
@@ -143,6 +145,7 @@ export async function buildCatalog(
   const catalog: Catalog = {};
 
   switch (source.type) {
+    case 'flatgeobuf':
     case 'geojson':
     case 'geoparquet':
     case 'table': {

@@ -64,6 +64,9 @@
       let type: CartoKitSource['type'];
 
       switch (ext) {
+        case '.fgb':
+          type = 'flatgeobuf';
+          break;
         case '.geojson':
         case '.json':
           type = 'geojson';
@@ -77,7 +80,7 @@
           break;
         default:
           throw new Error(
-            "Invalid file extension, expected one of: '.geojson', 'geoparquet', '.json', '.parquet', '.pmtiles'"
+            "Invalid file extension, expected one of: '.fgb', '.geojson', '.geoparquet', '.json', '.parquet', '.pmtiles'"
           );
       }
 

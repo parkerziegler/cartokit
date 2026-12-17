@@ -22,6 +22,7 @@ import type {
   SchemeDirection
 } from '#lib/types/color.ts';
 import type {
+  CartoKitFlatGeobufSource,
   CartoKitGeoJSONSource,
   CartoKitGeoParquetSource,
   CartoKitPMTilesSource,
@@ -268,6 +269,9 @@ interface LayerTooltipVisibilityDiff extends LayerDiff {
 interface AddLayerDiff extends LayerDiff {
   type: 'add-layer';
   payload:
+    | (Pick<CartoKitFlatGeobufSource, 'type' | 'location'> & {
+        displayName: string;
+      })
     | (Pick<CartoKitGeoJSONSource, 'type' | 'location'> & {
         displayName: string;
       })

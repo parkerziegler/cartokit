@@ -29,6 +29,7 @@
       let ext: string;
 
       switch (layer.source.type) {
+        case 'flatgeobuf':
         case 'geojson':
         case 'table':
           blob = await copyTableToGeoJSON({
