@@ -10,16 +10,21 @@ import type {
   CartoKitGeoJSONSource,
   CartoKitGeoParquetSource,
   CartoKitPMTilesSource,
+  CartoKitShapefileSource,
   CartoKitTableSource
 } from '#lib/types/source.ts';
 import {
   formatSQL,
   generateCreateDerivedTableStatement,
+  generateCreateShapefileTableStatement,
   generateCreateTableStatement,
   generateSelectStatement,
   quoteIdentifier
 } from '#lib/utils/db.ts';
-import { hasDescendantsRequiringData } from '#lib/utils/ir.ts';
+import {
+  hasDescendantsRequiringData,
+  isLayerDataRequired
+} from '#lib/utils/ir.ts';
 
 /**
  * Get the name a source's data is read under in generated code: its URL, or the
@@ -39,7 +44,8 @@ function codegenSourceName({
 }
 
 /**
- * Generate a program fragment registering uploaded files with DuckDB.
+ * Generate a program fragment registering uploaded files and zipped Shapefiles
+ * with DuckDB.
  *
  * @param ir The {@link CartoKitIR}.
  * @returns A (potentially empty) program fragment.
@@ -59,6 +65,18 @@ export function codegenDuckDBFileRegistrations(ir: CartoKitIR): string {
         duckdb.DuckDBDataProtocol.HTTP,
         false
       )`;
+    }
+
+    if (
+      layer.source.type === 'shapefile' &&
+      isLayerDataRequired(ir, layer.id)
+    ) {
+      const url =
+        layer.source.location.type === 'api'
+          ? layer.source.location.url
+          : `/data/${layer.source.location.file.name}`;
+
+      return `registerShapefile(db, ${literal(layer.id)}, ${literal(url)})`;
     }
 
     return [];
@@ -216,6 +234,32 @@ function codegenDuckDBFileSource({
 }
 
 /**
+ * Generate a program fragment for a {@link CartoKitShapefileSource}.
+ *
+ * @param params The {@link CodegenSourceParams}.
+ * @param params.ir The {@link CartoKitIR}.
+ * @param params.source A {@link CartoKitShapefileSource}.
+ * @param params.layerId The layer id.
+ * @param params.dataIdent The identifier the layer's data is bound to in
+ * generated code.
+ * @returns A program fragment adding the source to the map.
+ */
+function codegenShapefileSource({
+  ir,
+  source,
+  layerId,
+  dataIdent
+}: CodegenSourceParams<CartoKitShapefileSource>) {
+  return codegenDuckDBSource({
+    ir,
+    createStatement: formatSQL(generateCreateShapefileTableStatement(layerId)),
+    layerId,
+    table: source.table,
+    dataIdent
+  });
+}
+
+/**
  * Generate a program fragment for a {@link CartoKitTableSource}: create the
  * derived table from its parent in DuckDB, then add it to the map as a GeoJSON
  * source.
@@ -306,6 +350,13 @@ export function codegenSource(
         ir,
         source: layer.source,
         layerId: layer.id
+      });
+    case 'shapefile':
+      return codegenShapefileSource({
+        ir,
+        source: layer.source,
+        layerId: layer.id,
+        dataIdent
       });
     case 'table':
       return codegenTableSource({

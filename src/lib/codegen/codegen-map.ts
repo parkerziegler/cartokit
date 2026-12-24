@@ -54,7 +54,7 @@ addProtocol('pmtiles', protocol.tile);`
 
   const mapLoadBody = [
     analysis.isDuckDBRequired
-      ? `const { conn${analysis.isDuckDBFileRegistrationRequired ? ', db' : ''} } = await initDB();`
+      ? `const { conn${analysis.isDuckDBFileRegistrationRequired || analysis.isShapefileRequired ? ', db' : ''} } = await initDB();`
       : '',
     codegenDuckDBFileRegistrations(ir),
     ...layers.map((layer) => codegenSource(layer, ir, analysis)),

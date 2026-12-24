@@ -35,6 +35,7 @@ export async function reconLayerDiffs(
         case 'flatgeobuf':
         case 'geojson':
         case 'geoparquet':
+        case 'shapefile':
         case 'table': {
           const geojson = await readTableAsGeoJSON(
             db.value!.conn,

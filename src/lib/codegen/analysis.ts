@@ -27,8 +27,8 @@ export function isPMTilesRequired(
 }
 
 /**
- * Determine whether we need to include DuckDB to load GeoParquet or FlatGeobuf
- * sources or derive layers from other layers.
+ * Determine whether we need to include DuckDB to load GeoParquet, FlatGeobuf,
+ * or Shapefile sources or derive layers from other layers.
  *
  * The call to isLayerDataRequired helps to guard against a case like the
  * following:
@@ -45,8 +45,9 @@ export function isPMTilesRequired(
 function isDuckDBRequired(ir: CartoKitIR): boolean {
   return Object.values(ir.layers).some(
     (layer) =>
-      ['flatgeobuf', 'geoparquet', 'table'].includes(layer.source.type) &&
-      isLayerDataRequired(ir, layer.id)
+      ['flatgeobuf', 'geoparquet', 'shapefile', 'table'].includes(
+        layer.source.type
+      ) && isLayerDataRequired(ir, layer.id)
   );
 }
 
@@ -54,7 +55,8 @@ function isDuckDBRequired(ir: CartoKitIR): boolean {
  * Determine whether a layer's uploaded file must be registered in DuckDB's
  * virtual file system. This is the case for local GeoParquet and FlatGeobuf
  * files whose data the generated program reads, and for local GeoJSON files
- * read by derived layers.
+ * read by derived layers. Shapefiles are registered separately, since they must
+ * be extracted from their .zip archive first.
  *
  * @param ir The current {@link CartoKitIR}.
  * @param layer The {@link CartoKitLayer} to check.
@@ -76,6 +78,7 @@ export function isLayerFileRegistrationRequired(
     case 'geojson':
       return hasDescendantsRequiringData(ir, layer.id);
     case 'pmtiles':
+    case 'shapefile':
     case 'table':
       return false;
   }
@@ -90,6 +93,19 @@ export function isLayerFileRegistrationRequired(
 function isDuckDBFileRegistrationRequired(ir: CartoKitIR): boolean {
   return Object.values(ir.layers).some((layer) =>
     isLayerFileRegistrationRequired(ir, layer)
+  );
+}
+
+/**
+ * Determine whether we need to extract and register zipped Shapefiles.
+ *
+ * @param ir The current {@link CartoKitIR}.
+ * @returns A Boolean value indicating whether any Shapefile's data is required.
+ */
+function isShapefileRequired(ir: CartoKitIR): boolean {
+  return Object.values(ir.layers).some(
+    (layer) =>
+      layer.source.type === 'shapefile' && isLayerDataRequired(ir, layer.id)
   );
 }
 
@@ -109,6 +125,7 @@ export function analyzeIR(
     library: backend.library,
     isPMTilesRequired: isPMTilesRequired(ir, backend),
     isDuckDBRequired: isDuckDBRequired(ir),
-    isDuckDBFileRegistrationRequired: isDuckDBFileRegistrationRequired(ir)
+    isDuckDBFileRegistrationRequired: isDuckDBFileRegistrationRequired(ir),
+    isShapefileRequired: isShapefileRequired(ir)
   };
 }

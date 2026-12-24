@@ -58,9 +58,12 @@
         case '.parquet':
           type = 'geoparquet';
           break;
+        case '.zip':
+          type = 'shapefile';
+          break;
         default:
           throw new Error(
-            "Invalid file extension, expected one of: '.fgb', '.geojson', '.geoparquet', '.json', '.parquet'"
+            "Invalid file extension, expected one of: '.fgb', '.geojson', '.geoparquet', '.json', '.parquet', '.zip'"
           );
       }
 

@@ -22,6 +22,10 @@ export const SOURCE_TYPES_TO_CLASSIFICATION_METHODS: Map<
     'flatgeobuf',
     ['Continuous', 'Quantile', 'Equal Interval', 'Jenks', 'Manual']
   ],
+  [
+    'shapefile',
+    ['Continuous', 'Quantile', 'Equal Interval', 'Jenks', 'Manual']
+  ],
   ['pmtiles', ['Continuous', 'Equal Interval', 'Manual']],
   ['table', ['Continuous', 'Quantile', 'Equal Interval', 'Jenks', 'Manual']]
 ]);

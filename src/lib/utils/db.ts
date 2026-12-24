@@ -14,7 +14,11 @@ import type {
   DuckDBGeometryType,
   DuckDBTable
 } from '#lib/types/db.ts';
-import type { CartoKitSource, CartoKitTableSource } from '#lib/types/source.ts';
+import type {
+  CartoKitShapefileSource,
+  CartoKitSource,
+  CartoKitTableSource
+} from '#lib/types/source.ts';
 import type { Transformation } from '#lib/types/transformation.ts';
 import { inferCRS } from '#lib/utils/crs.ts';
 import { padBoundsForTransformation } from '#lib/utils/transformation.ts';
@@ -83,6 +87,26 @@ export function generateCreateTableStatement(
   const query = `
   CREATE TABLE ${layerId} AS
   SELECT * FROM ${reader}('${source}');
+  `;
+
+  return query;
+}
+
+/**
+ * Generate a SQL CREATE TABLE statement for a Shapefile registered under its
+ * layerId.
+ *
+ * Shapefiles are commonly distributed in projected coordinate systems, so
+ * reproject their geometries to the WGS84 coordinates GeoJSON requires.
+ *
+ * @param layerId The layerId to use as the table name.
+ * @returns A SQL CREATE TABLE statement.
+ */
+export function generateCreateShapefileTableStatement(layerId: string): string {
+  const query = `
+  CREATE TABLE ${layerId} AS
+  SELECT * REPLACE (ST_Transform(geom, 'EPSG:4326', always_xy := true) AS geom)
+  FROM ST_Read('${layerId}.shp');
   `;
 
   return query;
@@ -458,6 +482,49 @@ export async function createTable({
       return table;
     }
   }
+}
+
+interface CreateShapefileTableParams extends Omit<
+  CreateTableParams,
+  'location'
+> {
+  location: CartoKitShapefileSource['location'];
+}
+
+/**
+ * Create a table for a Shapefile layer in the local, in-memory DuckDB database.
+ *
+ * @param params The {@link CreateShapefileTableParams}.
+ * @param params.db The DuckDB database instance.
+ * @param params.conn The active DuckDB database connection.
+ * @param params.layerId The id of the layer to create.
+ * @param params.location The location of the zipped Shapefile.
+ * @returns The newly-created {@link DuckDBTable}.
+ */
+export async function createShapefileTable({
+  db,
+  conn,
+  layerId,
+  location
+}: CreateShapefileTableParams): Promise<DuckDBTable> {
+  // Lazy-load the Shapefile module so fflate stays out of the main bundle.
+  const { registerShapefile } = await import('#lib/utils/shapefile.ts');
+
+  if (location.type === 'api') {
+    await registerShapefile(db, layerId, location.url);
+  } else {
+    const url = URL.createObjectURL(location.file);
+
+    try {
+      await registerShapefile(db, layerId, url);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  await conn.query(generateCreateShapefileTableStatement(layerId));
+
+  return await inspectTableForGeometry(conn, layerId);
 }
 
 /**

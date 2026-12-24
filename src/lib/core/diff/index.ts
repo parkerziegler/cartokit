@@ -26,6 +26,7 @@ import type {
   CartoKitGeoJSONSource,
   CartoKitGeoParquetSource,
   CartoKitPMTilesSource,
+  CartoKitShapefileSource,
   CartoKitTableSource
 } from '#lib/types/source.ts';
 
@@ -279,6 +280,9 @@ interface AddLayerDiff extends LayerDiff {
         displayName: string;
       })
     | (Pick<CartoKitPMTilesSource, 'type' | 'location'> & {
+        displayName: string;
+      })
+    | (Pick<CartoKitShapefileSource, 'type' | 'location'> & {
         displayName: string;
       })
     | (Pick<CartoKitTableSource, 'type' | 'location'> & {

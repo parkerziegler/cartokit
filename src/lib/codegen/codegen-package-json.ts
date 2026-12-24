@@ -57,6 +57,7 @@ export function codegenPackageJson(analysis: CartoKitBackendAnalysis) {
       },
       dependencies: packages({
         '@duckdb/duckdb-wasm': analysis.isDuckDBRequired,
+        fflate: analysis.isShapefileRequired,
         'mapbox-gl': analysis.library === 'mapbox',
         'maplibre-gl': analysis.library === 'maplibre',
         pmtiles: analysis.isPMTilesRequired

@@ -43,6 +43,9 @@ export function codegenImports(analysis: CartoKitBackendAnalysis): string {
     analysis.isPMTilesRequired ? "import * as pmtiles from 'pmtiles';" : '',
     analysis.isDuckDBRequired
       ? "import { initDB, toFeatureCollection } from './db';"
+      : '',
+    analysis.isShapefileRequired
+      ? "import { registerShapefile } from './shapefile';"
       : ''
   ]
     .filter(Boolean)

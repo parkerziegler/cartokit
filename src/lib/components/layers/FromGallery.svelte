@@ -58,6 +58,8 @@
         return 'GeoParquet';
       case 'pmtiles':
         return 'PMTiles';
+      case 'shapefile':
+        return 'Shapefile';
     }
   }
 </script>

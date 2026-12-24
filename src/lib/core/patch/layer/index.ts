@@ -5,7 +5,7 @@ import { catalog } from '#lib/state/catalog.svelte.ts';
 import { db } from '#lib/state/db.svelte.ts';
 import type { CartoKitSource } from '#lib/types/source.ts';
 import { buildCatalog } from '#lib/utils/catalog.ts';
-import { createTable } from '#lib/utils/db.ts';
+import { createShapefileTable, createTable } from '#lib/utils/db.ts';
 import { CartoKitPMTiles } from '#lib/utils/pmtiles.ts';
 
 /**
@@ -77,6 +77,18 @@ export async function patchLayerDiffs(
           };
           break;
         }
+        case 'shapefile':
+          source = {
+            type: 'shapefile',
+            location: diff.payload.location,
+            table: await createShapefileTable({
+              db: db.value!.db,
+              conn: db.value!.conn,
+              layerId: diff.layerId,
+              location: diff.payload.location
+            })
+          };
+          break;
         case 'table':
           source = {
             type: 'table',
@@ -161,6 +173,7 @@ export async function patchLayerDiffs(
         case 'geojson':
         case 'geoparquet':
         case 'flatgeobuf':
+        case 'shapefile':
         case 'table':
           inverse = {
             type: 'add-layer',

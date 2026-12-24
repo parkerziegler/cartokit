@@ -11,6 +11,7 @@ export const DEFAULT_METHOD = (sourceType: CartoKitSource['type']) => {
     case 'flatgeobuf':
     case 'geojson':
     case 'geoparquet':
+    case 'shapefile':
     case 'table':
       return 'Quantile';
     case 'pmtiles':

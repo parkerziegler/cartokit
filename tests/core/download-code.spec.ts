@@ -332,11 +332,12 @@ test.describe('download-code', () => {
     ).toBe(true);
   });
 
-  // DuckDB reads both formats into a table, so the generated app registers
+  // DuckDB reads these formats into a table, so the generated app registers
   // the uploaded file and queries it rather than adding it as a URL.
   for (const [format, file] of [
     ['GeoParquet', 'all/earthquakes.parquet'],
-    ['FlatGeobuf', 'all/earthquakes.fgb']
+    ['FlatGeobuf', 'all/earthquakes.fgb'],
+    ['Shapefile', 'all/earthquakes.zip']
   ] as const) {
     test(`should export a Vite project that renders the same map as cartokit using a ${format} source`, async ({
       browser,

@@ -45,6 +45,11 @@ export interface CartoKitBackendAnalysis extends CartoKitBackend {
    * files read by derived layers.
    */
   isDuckDBFileRegistrationRequired: boolean;
+  /**
+   * A Boolean value indicating whether we need to include the module that
+   * extracts zipped Shapefiles and registers them with DuckDB.
+   */
+  isShapefileRequired: boolean;
 }
 
 /**

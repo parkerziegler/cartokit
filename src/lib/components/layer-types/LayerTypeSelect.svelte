@@ -29,6 +29,7 @@
       case 'flatgeobuf':
       case 'geojson':
       case 'geoparquet':
+      case 'shapefile':
       case 'table': {
         return SIMPLE_FEATURES_GEOMETRY_TYPES_TO_LAYER_TYPES.get(
           entry.geometryType

@@ -14,6 +14,7 @@ import { codegenMap } from '#lib/codegen/codegen-map.ts';
 import { codegenPackageJson } from '#lib/codegen/codegen-package-json.ts';
 import { codegenTsconfigJson } from '#lib/codegen/codegen-tsconfig-json.ts';
 import { eraseTypes } from '#lib/codegen/utils.ts';
+import shapefile from '#lib/utils/shapefile.ts?raw';
 import type {
   CartoKitBackend,
   CartokitCodegenLanguage,
@@ -98,6 +99,14 @@ export async function codegen(
       text: codegenDB(),
       language: analysis.language,
       path: `src/db.${isTypeScript ? 'ts' : 'js'}`
+    });
+  }
+
+  if (analysis.isShapefileRequired) {
+    files.splice(2, 0, {
+      text: shapefile,
+      language: analysis.language,
+      path: `src/shapefile.${isTypeScript ? 'ts' : 'js'}`
     });
   }
 

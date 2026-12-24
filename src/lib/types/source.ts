@@ -64,6 +64,27 @@ export interface CartoKitFlatGeobufSource {
   table: DuckDBTable;
 }
 
+/** Represents a zipped Shapefile data source. */
+export interface CartoKitShapefileSource {
+  /** The type of the data source, 'shapefile'. */
+  type: 'shapefile';
+  /**
+   * The location of the source, either a remote API endpoint or a local file on
+   * disk.
+   */
+  location:
+    | {
+        type: 'api';
+        url: string;
+      }
+    | {
+        type: 'file';
+        file: File;
+      };
+  /** The {@link DuckDBTable} storing the source's data. */
+  table: DuckDBTable;
+}
+
 /**
  * Represents the possible geometry types of a vector layer.
  */
@@ -164,4 +185,5 @@ export type CartoKitSource =
   | CartoKitGeoParquetSource
   | CartoKitFlatGeobufSource
   | CartoKitPMTilesSource
+  | CartoKitShapefileSource
   | CartoKitTableSource;
