@@ -308,8 +308,16 @@
     animation:
       fade-start linear both,
       fade-end linear both;
+    /* Lightning CSS minification expands the animation shorthand with a
+       duration of 0s (as opposed to the spec's default of 'auto') when there
+       are more animation declarations than animation-timelines. A zero-length
+       (0s) animation jumps from its start state to its end state at the start
+       of its range, breaking this scroll-triggered animation. Reset
+       animation-duration to 'auto' to restore the behavior from the CSS spec.
+
+       See: https://github.com/parcel-bundler/lightningcss/issues/1012 */
+    animation-duration: auto;
     animation-timeline: scroll(self inline);
-    /* Each fade ramps over the first/last 2rem of scrolling. */
     animation-range:
       0 2rem,
       calc(100% - 2rem) 100%;
