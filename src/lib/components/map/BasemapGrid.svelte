@@ -68,7 +68,9 @@
     >
   </form>
 {:else}
-  <div class="grid h-full w-[min(80vw,64rem)] grid-cols-3 gap-4">
+  <div
+    class="grid h-full w-[min(80vw,64rem)] grid-cols-3 gap-x-2 gap-y-1 lg:grid-cols-4"
+  >
     {#each BASEMAPS[provider] as basemap (basemap.tileId)}
       <button
         class={[
@@ -86,6 +88,7 @@
         <enhanced:img
           class="rounded-xs"
           alt="tiles-{basemap.tileId}"
+          sizes="(min-width: 80rem) calc(256px - 24px), (min-width: 64rem) calc(20vw - 24px), calc(26.67vw - 24px)"
           src={basemap.src}
         />
         <p class="mt-2 text-sm font-semibold">{basemap.title}</p>

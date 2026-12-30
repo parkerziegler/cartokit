@@ -1,15 +1,11 @@
 <!-- Core implementation adapted from: https://svelte.dev/playground/modal -->
 <script lang="ts">
-  import { untrack, type Snippet } from 'svelte';
-  import { cubicOut } from 'svelte/easing';
-  import { Tween } from 'svelte/motion';
+  import type { Snippet } from 'svelte';
 
   import CloseIcon from '#lib/components/icons/CloseIcon.svelte';
 
   interface Props {
     showModal?: boolean;
-    initialHeight?: number;
-    initialWidth?: number;
     class?: string;
     testId?: string;
     header?: Snippet;
@@ -18,8 +14,6 @@
 
   let {
     showModal = $bindable(false),
-    initialHeight = 0,
-    initialWidth = 0,
     class: className,
     testId = '',
     header,
@@ -29,21 +23,6 @@
   let offsetHeight = $state(0);
   let offsetWidth = $state(0);
 
-  let offsetHeightTween = new Tween(
-    untrack(() => initialHeight),
-    {
-      duration: 300,
-      easing: cubicOut
-    }
-  );
-  let offsetWidthTween = new Tween(
-    untrack(() => initialWidth),
-    {
-      duration: 300,
-      easing: cubicOut
-    }
-  );
-
   $effect(() => {
     if (dialog && showModal) {
       dialog.showModal();
@@ -51,18 +30,12 @@
       dialog.close();
     }
   });
-
-  $effect(() => {
-    if (dialog && offsetHeight && offsetWidth) {
-      offsetHeightTween.set(offsetHeight);
-      offsetWidthTween.set(offsetWidth);
-    }
-  });
 </script>
 
 <dialog
   bind:this={dialog}
-  style="height: {offsetHeightTween.current}px; width: {offsetWidthTween.current}px;"
+  style:height={offsetHeight ? `${offsetHeight}px` : undefined}
+  style:width={offsetWidth ? `${offsetWidth}px` : undefined}
   class={[
     'overflow-hidden rounded-sm bg-slate-900 font-sans text-white',
     className
@@ -98,6 +71,12 @@
 <style>
   dialog {
     max-height: calc(100vh - 4em);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: height, width;
+      transition-duration: 0.3s;
+      transition-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    }
   }
 
   dialog::backdrop {

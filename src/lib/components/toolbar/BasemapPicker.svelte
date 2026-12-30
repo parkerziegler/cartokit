@@ -117,7 +117,7 @@
     class="absolute! inset-0 h-10 w-10 rounded-sm border border-white transition-transform group-hover:-translate-x-2 group-hover:-rotate-12"
   ></div>
 </button>
-<Modal initialHeight={277} initialWidth={672} bind:showModal>
+<Modal bind:showModal>
   {#snippet header()}
     <h2 class="text-xl font-semibold">Select Basemap</h2>
   {/snippet}
