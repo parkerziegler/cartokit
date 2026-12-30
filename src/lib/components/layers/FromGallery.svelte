@@ -82,7 +82,12 @@
           />
         </div>
       {/if}
-      <enhanced:img class="rounded-xs" alt={item.displayName} src={item.src} />
+      <enhanced:img
+        class="rounded-xs"
+        alt={item.displayName}
+        sizes="(min-width: 80rem) calc(256px - 24px), (min-width: 64rem) calc(20vw - 24px), calc(26.67vw - 24px)"
+        src={item.src}
+      />
       <div class="mt-2 flex items-center justify-between gap-1">
         <p class="text-xs font-semibold">{item.displayName}</p>
         <span class="shrink-0">

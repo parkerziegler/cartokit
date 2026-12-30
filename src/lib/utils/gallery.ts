@@ -1,11 +1,13 @@
-import BuildingFootprints from '#lib/assets/gallery/building-footprints.webp?enhanced';
-import ClimateImpacts from '#lib/assets/gallery/climate-impacts.webp?enhanced';
-import Earthquakes from '#lib/assets/gallery/earthquakes.webp?enhanced';
-import Election2024 from '#lib/assets/gallery/election-2024.webp?enhanced';
-import JapanPop from '#lib/assets/gallery/japan-pop.webp?enhanced';
-import PowerPlants from '#lib/assets/gallery/power-plants.webp?enhanced';
-import UrbanAreas from '#lib/assets/gallery/urban-areas.webp?enhanced';
-import Wildfires from '#lib/assets/gallery/wildfires.webp?enhanced';
+import BuildingFootprints from '#lib/assets/gallery/building-footprints.webp?w=256;512;768&enhanced';
+import ClimateImpacts from '#lib/assets/gallery/climate-impacts.webp?w=256;512;768&enhanced';
+import Earthquakes from '#lib/assets/gallery/earthquakes.webp?w=256;512;768&enhanced';
+import Election2024 from '#lib/assets/gallery/election-2024.webp?w=256;512;768&enhanced';
+import ElNino from '#lib/assets/gallery/el-nino.webp?w=256;512;768&enhanced';
+import HurricanePaths from '#lib/assets/gallery/hurricane-paths.webp?w=256;512;768&enhanced';
+import JapanPop from '#lib/assets/gallery/japan-pop.webp?w=256;512;768&enhanced';
+import PowerPlants from '#lib/assets/gallery/power-plants.webp?w=256;512;768&enhanced';
+import UrbanAreas from '#lib/assets/gallery/urban-areas.webp?w=256;512;768&enhanced';
+import Wildfires from '#lib/assets/gallery/wildfires.webp?w=256;512;768&enhanced';
 import type { GalleryItem } from '#lib/types/gallery.ts';
 
 export const GALLERY_ITEMS: GalleryItem[] = [
@@ -78,6 +80,24 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     attribution: 'National Interagency Fire Center',
     url: 'https://pub-7182966c1afe48d3949439f93d0d4223.r2.dev/wildfires-2025.pmtiles',
     src: Wildfires,
+    type: 'Polygon',
+    format: 'pmtiles'
+  },
+  {
+    id: 'hurricane-paths',
+    displayName: 'Historical Atlantic Hurricane Paths',
+    attribution: 'NOAA IBTrACS',
+    url: 'https://data.source.coop/giswqs/opengeos/IBTrACS.NA.list.v04r01.lines.parquet',
+    src: HurricanePaths,
+    type: 'Line',
+    format: 'geoparquet'
+  },
+  {
+    id: 'el-nino-sst',
+    displayName: 'El Niño Sea Surface Temperature Anomaly, December 28, 2026',
+    attribution: 'NOAA NCEI',
+    url: 'https://pub-7182966c1afe48d3949439f93d0d4223.r2.dev/el-nino-sst-2026-12-28.pmtiles',
+    src: ElNino,
     type: 'Polygon',
     format: 'pmtiles'
   }

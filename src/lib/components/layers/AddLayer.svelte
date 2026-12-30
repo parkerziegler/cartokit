@@ -45,12 +45,7 @@
 >
   <PlusIcon />
 </button>
-<Modal
-  initialHeight={329}
-  initialWidth={542}
-  testId="add-layer-modal"
-  bind:showModal
->
+<Modal testId="add-layer-modal" bind:showModal>
   {#snippet header()}
     <h2 class="text-xl font-semibold">Add Layer</h2>
   {/snippet}
